@@ -1,0 +1,81 @@
+<?php
+
+namespace App\Models;
+
+use App\Core\Database;
+
+/** Configurações gerais do site (linha única na tabela settings) */
+class Setting
+{
+    public static function get(): array
+    {
+        $stmt = Database::pdo()->query('SELECT * FROM settings WHERE id = 1 LIMIT 1');
+        $row = $stmt->fetch();
+        return $row ?: [];
+    }
+
+    public static function update(array $data): void
+    {
+        $stmt = Database::pdo()->prepare(
+            'UPDATE settings SET
+                site_name = ?, tagline = ?, logo_path = ?, favicon_path = ?, phone = ?, whatsapp = ?, address = ?,
+                home_layout = ?, show_categories_in_menu = ?,
+                instagram_url = ?, facebook_url = ?, cardapio_url = ?, contact_email_to = ?, header_display = ?,
+                fb_pixel_id = ?, ga_id = ?, adsense_client_id = ?, adsense_in_article_code = ?,
+                google_site_verification = ?, bing_site_verification = ?, custom_head_code = ?,
+                color_dark = ?, color_primary = ?, color_secondary = ?, color_light = ?,
+                font_display = ?, font_body = ?,
+                smtp_host = ?, smtp_port = ?, smtp_user = ?, smtp_pass = ?, smtp_secure = ?
+             WHERE id = 1'
+        );
+        $stmt->execute([
+            $data['site_name'], $data['tagline'] ?? null, $data['logo_path'] ?? null, $data['favicon_path'] ?? null,
+            $data['phone'] ?? null, $data['whatsapp'] ?? null, $data['address'] ?? null,
+            $data['home_layout'] ?? 'classico', $data['show_categories_in_menu'] ?? 0,
+            $data['instagram_url'] ?? null, $data['facebook_url'] ?? null, $data['cardapio_url'] ?? null,
+            $data['contact_email_to'] ?? null, $data['header_display'] ?? 'both', $data['fb_pixel_id'] ?? null, $data['ga_id'] ?? null,
+            $data['adsense_client_id'] ?? null, $data['adsense_in_article_code'] ?? null,
+            $data['google_site_verification'] ?? null, $data['bing_site_verification'] ?? null,
+            $data['custom_head_code'] ?? null,
+            $data['color_dark'] ?? null, $data['color_primary'] ?? null,
+            $data['color_secondary'] ?? null, $data['color_light'] ?? null,
+            $data['font_display'] ?? null, $data['font_body'] ?? null,
+            $data['smtp_host'] ?? null, $data['smtp_port'] ?? null,
+            $data['smtp_user'] ?? null, $data['smtp_pass'] ?? null, $data['smtp_secure'] ?? null,
+        ]);
+    }
+
+    /**
+     * Atualiza só os campos do robô de notícias automáticas, sem exigir
+     * o resto do formulário de Configurações (tela própria, formulário
+     * separado).
+     */
+    public static function updateAutoNews(array $data): void
+    {
+        if (empty($data)) {
+            return;
+        }
+        $colunasPermitidas = [
+            'auto_news_enabled', 'auto_news_gemini_key', 'auto_news_gemini_model',
+            'auto_news_default_category_id', 'auto_news_default_author_id',
+            'auto_news_cron_token', 'auto_news_last_source_index',
+            'auto_news_alert_email', 'auto_news_last_alert_at',
+        ];
+        $sets = [];
+        $params = [];
+        foreach ($data as $coluna => $valor) {
+            if (!in_array($coluna, $colunasPermitidas, true)) {
+                continue;
+            }
+            $sets[] = "{$coluna} = ?";
+            $params[] = $valor;
+        }
+        if (empty($sets)) {
+            return;
+        }
+        $params[] = 1; // WHERE id = 1
+        $sql = 'UPDATE settings SET ' . implode(', ', $sets) . ' WHERE id = ?';
+        $stmt = Database::pdo()->prepare($sql);
+        $stmt->execute($params);
+    }
+}

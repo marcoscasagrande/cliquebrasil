@@ -1,0 +1,38 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # Força HTTPS (redireciona http:// para https://)
+    RewriteCond %{HTTPS} off
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # Bloqueia caminhos comuns de varredura maliciosa (WordPress, shells
+    # conhecidos, etc.) direto no servidor, antes de chegar no PHP —
+    # mais rápido e evita poluir o relatório de Visitas com esse ruído
+    RewriteRule ^wp-admin - [F,L]
+    RewriteRule ^wp-login\.php - [F,L]
+    RewriteRule ^wp-content - [F,L]
+    RewriteRule ^xmlrpc\.php - [F,L]
+    RewriteRule ^alfacgiapi - [F,L]
+    RewriteRule ^ALFA_DATA - [F,L]
+    RewriteRule \.(alfa|php7|php5)$ - [F,L]
+
+    # Se o arquivo ou pasta pedido existir de verdade (css, js, imagens...), serve direto
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # Todo o resto vai para o front controller
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+# Impede listagem de diretórios
+Options -Indexes
+
+# Aumenta os limites de upload (para hospedagens que rodam PHP como
+# módulo do Apache — em hospedagens com PHP-FPM/CGI, quem faz esse
+# papel é o arquivo .user.ini que já está nesta mesma pasta)
+<IfModule mod_php.c>
+    php_value upload_max_filesize 20M
+    php_value post_max_size 20M
+</IfModule>

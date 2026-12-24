@@ -1,0 +1,28 @@
+# Este .htaccess só é necessário se você subir o projeto inteiro
+# (app, config, database, public) dentro de public_html, em vez de
+# apontar o domínio direto para a pasta /public (veja o README).
+#
+# Ele redireciona todo o site para dentro da pasta /public e bloqueia
+# o acesso direto às pastas de código e configuração.
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Força HTTPS (redireciona http:// para https://)
+    RewriteCond %{HTTPS} off
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # Bloqueia caminhos comuns de varredura maliciosa (WordPress, shells
+    # conhecidos, etc.) direto no servidor
+    RewriteRule ^wp-admin - [F,L]
+    RewriteRule ^wp-login\.php - [F,L]
+    RewriteRule ^wp-content - [F,L]
+    RewriteRule ^xmlrpc\.php - [F,L]
+    RewriteRule ^alfacgiapi - [F,L]
+    RewriteRule ^ALFA_DATA - [F,L]
+    RewriteRule \.(alfa|php7|php5)$ - [F,L]
+
+    RewriteRule ^(app|config|database)/ - [F,L]
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ /public/$1 [L]
+</IfModule>
