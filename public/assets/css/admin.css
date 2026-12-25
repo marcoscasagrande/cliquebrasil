@@ -491,3 +491,15 @@ body.arrastando .dropzone { border-color: var(--a-ember); box-shadow: 0 0 0 4px 
 .temas .tema-ativo { outline: 3px solid #2563EB; }
 .tema-amostra { height: 70px; border-radius: 10px; display: flex; align-items: flex-end; gap: 8px; padding: 10px; }
 .tema-amostra span { width: 28px; height: 28px; border-radius: 50%; }
+
+/* Arrastar e soltar blocos */
+.blocos-barra button { cursor: grab; }
+.blocos-lista { min-height: 90px; border: 2px dashed var(--a-border); border-radius: 14px; padding: 12px; }
+.blocos-lista:empty::before { content: 'Arraste um bloco até aqui'; display: block; text-align: center; opacity: .6; padding: 20px 0; }
+.blocos-lista.soltando { border-color: #2563EB; background: rgba(37,99,235,.06); }
+.bloco-editor header { cursor: grab; }
+.bloco-alca { font-size: 1.1rem; opacity: .5; }
+.bloco-editor.arrastando { opacity: .45; }
+.bloco-editor.antes { box-shadow: 0 -5px 0 #2563EB; }
+.bloco-editor.depois { box-shadow: 0 5px 0 #2563EB; }
+.bloco-editor .field.dragover { outline: 2px dashed #2563EB; outline-offset: 4px; }

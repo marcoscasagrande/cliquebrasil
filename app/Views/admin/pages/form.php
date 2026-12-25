@@ -37,7 +37,7 @@
     <?php $blocks = \App\Core\Blocks::decode($page['content'] ?? ''); ?>
     <div class="field" id="blocos">
       <label>Montar com blocos prontos</label>
-      <div class="hint">Se houver algum bloco, a página mostra os blocos no lugar do texto do editor acima.</div>
+      <div class="hint">Arraste um bloco para a área abaixo (ou clique nele) e arraste pelo título para mudar a ordem. Se houver algum bloco, a página mostra os blocos no lugar do texto do editor acima.</div>
       <div class="blocos-barra"></div>
       <div class="blocos-lista"></div>
       <input type="hidden" name="blocks_json" id="blocks_json" value="<?= htmlspecialchars(json_encode($blocks)) ?>">

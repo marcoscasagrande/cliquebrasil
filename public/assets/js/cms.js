@@ -78,8 +78,18 @@ document.addEventListener('DOMContentLoaded', function () {
     list.innerHTML = '';
     blocks.forEach(function (block, i) {
       var card = el('div', { className: 'bloco-editor' });
-      var head = el('header');
+      var head = el('header', { title: 'Arraste para mudar de lugar' });
+      head.appendChild(el('span', { className: 'bloco-alca', textContent: '⠿' }));
       head.appendChild(el('strong', { textContent: types[block.type][0] }));
+      // Só o cabeçalho arrasta, para continuar dando para selecionar texto nos campos
+      head.addEventListener('pointerdown', function (e) { card.draggable = !e.target.closest('button'); });
+      card.addEventListener('dragstart', function (e) {
+        arrasto = { de: i };
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', 'bloco');
+        card.classList.add('arrastando');
+      });
+      card.addEventListener('dragend', function () { card.draggable = false; card.classList.remove('arrastando'); limparMarca(); });
       [['↑', -1], ['↓', 1], ['✕', 0]].forEach(function (a) {
         var b = el('button', { type: 'button', className: 'btn btn-secondary btn-sm', textContent: a[0] });
         b.onclick = function () {
@@ -102,13 +112,25 @@ document.addEventListener('DOMContentLoaded', function () {
         field.appendChild(input);
         if (key === 'image' || (block.type === 'galeria' && key === 'items')) {
           var file = el('input', { type: 'file', accept: 'image/*', multiple: block.type === 'galeria' });
-          file.onchange = function () {
-            send(file.files).then(function (paths) {
+          var enviarNoCampo = function (files) {
+            send(files).then(function (paths) {
               block[key] = key === 'items' ? (input.value ? input.value + '\n' : '') + paths.join('\n') : paths[0];
               save(); draw();
             }).catch(function () { alert('Não foi possível enviar a imagem.'); });
           };
+          file.onchange = function () { enviarNoCampo(file.files); };
           field.appendChild(file);
+          // Também aceita soltar a foto direto em cima do campo
+          field.addEventListener('dragover', function (e) {
+            if (!arrasto) { e.preventDefault(); field.classList.add('dragover'); }
+          });
+          field.addEventListener('dragleave', function () { field.classList.remove('dragover'); });
+          field.addEventListener('drop', function (e) {
+            if (arrasto || !e.dataTransfer.files.length) return;
+            e.preventDefault();
+            field.classList.remove('dragover');
+            enviarNoCampo(e.dataTransfer.files);
+          });
         }
         card.appendChild(field);
       });
@@ -116,9 +138,60 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
+  // ---- Arrastar e soltar: reordenar blocos ou trazer um novo da barra ----
+  var arrasto = null;
+
+  function limparMarca() {
+    arrasto = null;
+    list.classList.remove('soltando');
+    list.querySelectorAll('.antes, .depois').forEach(function (c) { c.classList.remove('antes', 'depois'); });
+  }
+
+  // Posição (índice) em que o bloco cairia, de acordo com a altura do mouse
+  function posicao(y) {
+    var cards = list.children;
+    for (var i = 0; i < cards.length; i++) {
+      var r = cards[i].getBoundingClientRect();
+      if (y < r.top + r.height / 2) return i;
+    }
+    return cards.length;
+  }
+
+  list.addEventListener('dragover', function (e) {
+    if (!arrasto) return;
+    e.preventDefault();
+    var p = posicao(e.clientY), cards = list.children;
+    list.classList.add('soltando');
+    Array.prototype.forEach.call(cards, function (c, i) {
+      c.classList.toggle('antes', i === p);
+      c.classList.toggle('depois', p === cards.length && i === p - 1);
+    });
+  });
+
+  list.addEventListener('drop', function (e) {
+    if (!arrasto) return;
+    e.preventDefault();
+    var p = posicao(e.clientY);
+    if (arrasto.tipo) {
+      blocks.splice(p, 0, { type: arrasto.tipo });
+    } else {
+      var movido = blocks.splice(arrasto.de, 1)[0];
+      blocks.splice(p > arrasto.de ? p - 1 : p, 0, movido);
+    }
+    limparMarca();
+    save(); draw();
+  });
+
   Object.keys(types).forEach(function (type) {
     var b = el('button', { type: 'button', className: 'btn btn-secondary btn-sm', textContent: '+ ' + types[type][0] });
     b.onclick = function () { blocks.push({ type: type }); save(); draw(); };
+    b.draggable = true;
+    b.addEventListener('dragstart', function (e) {
+      arrasto = { tipo: type };
+      e.dataTransfer.effectAllowed = 'copy';
+      e.dataTransfer.setData('text/plain', 'bloco');
+    });
+    b.addEventListener('dragend', limparMarca);
     builder.querySelector('.blocos-barra').appendChild(b);
   });
   save();
