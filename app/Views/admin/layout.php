@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <?php
 $painelSettings = \App\Models\Setting::get();
-$painelNome = htmlspecialchars(($painelSettings['site_name'] ?? '') ?: 'Painel');
+$painelNome = 'Markev'; // nome fixo do sistema, igual em todas as instalações
 $painelNoticias = \App\Core\SiteTheme::current($painelSettings)['noticias'];
 ?>
-<title>Admin · <?= $painelNome ?></title>
+<title><?= $painelNome ?> · Admin</title>
 <link rel="icon" href="<?= BASE_URL ?>/favicon.ico" sizes="any">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">

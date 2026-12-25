@@ -139,7 +139,7 @@ $h = fn(string $s) => htmlspecialchars($s, ENT_QUOTES);
   <p>Agora entre no painel com o usuário que você criou.</p>
   <a class="botao" href="<?= $h(rtrim($valor['base_url'], '/')) ?>/admin">Entrar no painel</a>
 <?php else: ?>
-  <h1>Instalação</h1>
+  <h1>Instalação do Markev</h1>
   <?php if ($erro): ?><p class="erro"><?= $h($erro) ?></p><?php endif; ?>
   <form method="POST">
     <?php foreach ($campos as $nome => [$rotulo, $tipo]): ?>
