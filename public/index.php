@@ -183,4 +183,12 @@ $router->post('/admin/midia/excluir', 'Admin\\MediaAdminController@delete');
 $router->post('/admin/blog/{id}/versoes/{version}', 'Admin\\PostAdminController@restore');
 $router->post('/admin/paginas/{id}/versoes/{version}', 'Admin\\PageAdminController@restore');
 
+// Sem licença válida o site não abre; só o painel, para entrar e colar a chave
+$caminho = '/' . trim((string) parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/');
+if (!preg_match('#^/admin(/|$)#', $caminho) && !\App\Core\License::valid()) {
+    http_response_code(503);
+    require ROOT_PATH . '/app/Views/locked.php';
+    exit;
+}
+
 $router->dispatch($_SERVER['REQUEST_URI'], $_SERVER['REQUEST_METHOD']);

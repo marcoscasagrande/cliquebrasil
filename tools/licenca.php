@@ -9,7 +9,7 @@ if (PHP_SAPI !== 'cli') {
 
 $casa = getenv('HOME') ?: getenv('USERPROFILE') ?: exit("Não achei a pasta do usuário.\n");
 $privada = $casa . '/licenca-chave-privada.pem';
-$publica = dirname(__DIR__) . '/app/Core/license_public.pem';
+$codigo = dirname(__DIR__) . '/app/Core/License.php';
 [, $comando, $dominio, $dias] = array_pad($argv, 4, null);
 
 if ($comando === 'criar-chaves') {
@@ -27,9 +27,14 @@ if ($comando === 'criar-chaves') {
     }
     file_put_contents($privada, $pem);
     @chmod($privada, 0600);
-    file_put_contents($publica, openssl_pkey_get_details($par)['key']);
-    echo "Chave privada (guarde com cuidado e faça cópia): {$privada}\nChave pública: {$publica}\n";
-    echo "A partir de agora o painel pede licença. Gere a do seu próprio site também.\n";
+    $publica = openssl_pkey_get_details($par)['key'];
+    $fonte = preg_replace_callback("/private const PUBLIC_KEY = '[^']*';/", fn() => "private const PUBLIC_KEY = '{$publica}';", file_get_contents($codigo), 1, $trocas);
+    if ($trocas !== 1 || file_put_contents($codigo, $fonte) === false) {
+        unlink($privada);
+        exit("Não consegui gravar a chave pública em {$codigo}.\n");
+    }
+    echo "Chave privada (guarde com cuidado e faça cópia): {$privada}\nChave pública gravada em: {$codigo}\n";
+    echo "A partir de agora o site pede licença. Gere a do seu próprio domínio também.\n";
 } elseif ($comando === 'gerar' && $dominio) {
     $pem = @file_get_contents($privada) ?: exit("Rode primeiro: php tools/licenca.php criar-chaves\n");
     $dominio = preg_replace(['#^https?://#', '#[:/].*$#', '#^www\.#'], '', strtolower(trim($dominio)));

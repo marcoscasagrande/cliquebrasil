@@ -6,17 +6,27 @@ namespace App\Core;
  * Licença por domínio. A chave é assinada (RSA) com a chave privada do vendedor,
  * que nunca vai junto com o sistema; aqui só existe a chave pública, que confere.
  *
- * Enquanto não existir app/Core/license_public.pem, a trava fica desligada.
- * Com ela, o painel e o robô só funcionam com uma chave válida para o domínio.
+ * Enquanto PUBLIC_KEY estiver vazia, a trava fica desligada. Depois de
+ * "php tools/licenca.php criar-chaves", o site inteiro só funciona com uma
+ * chave válida para o domínio.
  */
 class License
 {
-    private const PUBLIC_KEY = __DIR__ . '/license_public.pem';
+    private const PUBLIC_KEY = '-----BEGIN PUBLIC KEY-----
+MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAteDFlHweViQfPS/dHXc6
+ZQ2yrsC+HdTsDalfNV27F//EiZTbFKXpTbTh4m7eRaQ+NtL71FyES0u/YKUZ+MrD
+C8GRiFp9/TQRa3r36FqE3Ab3MzHoKvQIbHFb6Y5+xIeGlW4sS3FhBbfkumE5FGrB
+mpvEmWAeXVPJcjruu2B6Ld5wX7UjxJUT6Js3CVAEMBtTAFhmri6BIC2Cj2WE1rbt
+vilYN+niQCdWh/wgifuV0jjlPkdS3CK2Uqgqk0V8B5vo2lxy/CBN3C225fP/GQap
+sU4RvFzoQLvPqyeYP8LjSjrOMWPsVm7ySHEXI/G27pAFl0OMr62+CCt6NSLG3YoZ
++QIDAQAB
+-----END PUBLIC KEY-----
+';
     private const KEY_FILE = ROOT_PATH . '/storage/license.key';
 
     public static function enabled(): bool
     {
-        return is_file(self::PUBLIC_KEY);
+        return self::PUBLIC_KEY !== '';
     }
 
     public static function host(?string $host = null): string
@@ -30,7 +40,7 @@ class License
     /** @return array{ok:bool,message:string,domain?:string,expires?:?string} */
     public static function check(string $key, ?string $publicKey = null, ?string $host = null): array
     {
-        $publicKey = $publicKey ?? (string) @file_get_contents(self::PUBLIC_KEY);
+        $publicKey = $publicKey ?? self::PUBLIC_KEY;
         $parts = explode('.', trim($key));
         if (count($parts) !== 2) {
             return ['ok' => false, 'message' => 'Chave de licença ausente ou incompleta.'];

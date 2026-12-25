@@ -1,14 +1,15 @@
 # Licença por domínio
 
-A trava só liga quando existe `app/Core/license_public.pem`. Ela fecha o painel e o robô;
-o site público continua no ar.
+A trava liga quando a chave pública é gravada dentro de `app/Core/License.php`. Sem uma
+chave válida para o domínio, o site inteiro fica fora do ar; só o painel abre, para colar a chave.
 
 ## Uma vez só (no seu computador ou servidor, nunca no do cliente)
 
     php tools/licenca.php criar-chaves
 
-Cria a chave privada na sua pasta de usuário (`licenca-chave-privada.pem`) e a pública em
-`app/Core/license_public.pem`. **Faça cópia da privada** e nunca a envie a ninguém.
+Cria a chave privada na sua pasta de usuário (`licenca-chave-privada.pem`) e grava a pública
+em `app/Core/License.php`. **Faça cópia da privada**, nunca a envie a ninguém, e faça commit do
+`License.php` alterado para que toda cópia já saia bloqueada.
 
 ## Para cada venda (e para o seu próprio site)
 
@@ -20,7 +21,7 @@ em **Licença**.
 
 ## O que entregar ao cliente
 
-O sistema com o `license_public.pem` dentro e **sem** a pasta `tools`.
+O sistema com o `License.php` já gravado e **sem** a pasta `tools`.
 
 ## Limite
 
