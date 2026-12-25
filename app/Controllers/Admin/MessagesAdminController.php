@@ -28,7 +28,7 @@ class MessagesAdminController extends AdminController
 
         if ($message && $replyText !== '') {
             $body = "Olá, {$message['name']}!\n\n{$replyText}\n\n---\nMensagem original enviada por você:\n{$message['message']}";
-            Mailer::send($message['email'], 'Resposta da Big Hau\'s Bistrô', $body);
+            Mailer::send($message['email'], 'Resposta de ' . (\App\Models\Setting::get()['site_name'] ?? 'Clique Brasil'), $body);
             ContactMessage::reply((int) $id, $replyText);
             $this->flash('success', 'Resposta enviada para ' . $message['email'] . '.');
         }

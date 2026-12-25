@@ -69,6 +69,16 @@ class AutoNewsService
             return $resumo;
         }
 
+        // Impede duas execuções ao mesmo tempo (cron + botão), que duplicavam matérias
+        $trava = @fopen(ROOT_PATH . '/storage/cache/auto_news.lock', 'c');
+        if ($trava && !flock($trava, LOCK_EX | LOCK_NB)) {
+            fclose($trava);
+            return ['status' => 'ocupado', 'novas_noticias' => 0, 'mensagem' => 'Já existe uma execução em andamento.'];
+        }
+        // A execução passa fácil dos 30s padrão do PHP
+        @set_time_limit(600);
+        ignore_user_abort(true);
+
         $totalInseridos = 0;
         $totalFontes = count($fontes);
 
@@ -113,6 +123,14 @@ class AutoNewsService
 
         AutoNewsLog::record($status, $totalInseridos, $fontes[$indiceInicial]['name'], $ultimaFonteProcessada['name'], $mensagem);
         $this->verificarEAlertar();
+
+        if ($totalInseridos > 0) {
+            \App\Controllers\HomeController::limparCache();
+        }
+        if ($trava) {
+            flock($trava, LOCK_UN);
+            fclose($trava);
+        }
 
         return [
             'status'          => $status,
@@ -185,7 +203,8 @@ class AutoNewsService
 
         $siteName = $this->settings['site_name'] ?? 'seu site';
         $assunto = "[{$siteName}] O robô de notícias automáticas está com problema";
-        $corpo = "<p>{$motivo}</p><p>Confira em Admin → Notícias Automáticas.</p>";
+        // O Mailer envia texto puro
+        $corpo = "{$motivo}\n\nConfira em Admin → Notícias Automáticas.";
 
         Mailer::send($email, $assunto, $corpo);
 
@@ -196,7 +215,7 @@ class AutoNewsService
     private function processarFonte(string $nomeFonte, string $urlRss, ?string $categoriaFonte, string $geminiKey): array
     {
         $context = stream_context_create(['http' => ['header' => "User-Agent: Mozilla/5.0\r\n", 'timeout' => 10, 'ignore_errors' => true]]);
-        $xmlConteudo = @file_get_contents($urlRss, false, $context);
+        $xmlConteudo = preg_match('#^https?://#i', $urlRss) ? @file_get_contents($urlRss, false, $context) : false;
         if (!$xmlConteudo) {
             return ['inseridos' => 0, 'motivo' => 'o link do RSS não respondeu'];
         }
@@ -218,8 +237,9 @@ class AutoNewsService
             if ($this->gemini_quota_excedida) break;
 
             $tituloOriginal = trim((string) $item->title);
-            $linkMateria = trim((string) $item->link);
-            if ($tituloOriginal === '' || $linkMateria === '') {
+            // Mesmo corte usado ao gravar, senão links longos eram publicados de novo
+            $linkMateria = mb_substr(trim((string) $item->link), 0, 500);
+            if ($tituloOriginal === '' || !preg_match('#^https?://#i', $linkMateria)) {
                 $semTituloOuLink++;
                 continue;
             }
@@ -255,8 +275,8 @@ class AutoNewsService
                 break;
             }
 
-            if ($iaDados && !empty($iaDados['title'])) {
-                $this->inserirPost($iaDados, $tituloOriginal, $linkMateria, $imagemUrl, $categoriaFonte, $categoriasRss);
+            if ($iaDados && !empty($iaDados['title'])
+                && $this->inserirPost($iaDados, $tituloOriginal, $linkMateria, $imagemUrl, $categoriaFonte, $categoriasRss)) {
                 $inseridos++;
                 $contadorFonte++;
             } else {
@@ -438,7 +458,22 @@ class AutoNewsService
             return null;
         }
 
-        return $decodificado;
+        if (!is_array($decodificado)) {
+            return null;
+        }
+        // Descarta campos que não vieram como texto
+        return array_filter($decodificado, 'is_string');
+    }
+
+    /**
+     * O texto vem de fontes externas passando pela IA: só deixa tags simples,
+     * sem nenhum atributo (nada de script, onclick, iframe etc).
+     */
+    public static function limparHtml(string $html): string
+    {
+        $html = preg_replace('#<(script|style)\b[^>]*>.*?</\1\s*>#is', '', $html);
+        $html = strip_tags($html, '<p><br><h2><h3><h4><ul><ol><li><strong><em><b><i><blockquote>');
+        return (string) preg_replace('#<(/?)([a-z0-9]+)\b[^>]*>#i', '<$1$2>', $html);
     }
 
     private function gerarSlug(string $texto): string
@@ -477,14 +512,14 @@ class AutoNewsService
         return $idPadrao;
     }
 
-    private function inserirPost(array $iaDados, string $tituloOriginal, string $linkMateria, ?string $imagemUrl, ?string $categoriaFonte, array $categoriasRss): void
+    private function inserirPost(array $iaDados, string $tituloOriginal, string $linkMateria, ?string $imagemUrl, ?string $categoriaFonte, array $categoriasRss): bool
     {
         $agora = date('Y-m-d H:i:s');
 
         $novoTitulo = mb_substr($iaDados['title'], 0, 220);
         $novoSlug = mb_substr($this->gerarSlug($novoTitulo), 0, 180);
         $excerpt = mb_substr($iaDados['excerpt'] ?? '', 0, 300);
-        $conteudoHtml = $iaDados['content'] ?? null;
+        $conteudoHtml = self::limparHtml($iaDados['content'] ?? '');
         $imagemAlt = mb_substr($iaDados['image_alt'] ?? $novoTitulo, 0, 200);
         $metaTitle = mb_substr($iaDados['meta_title'] ?? $novoTitulo, 0, 200);
         $metaDesc = mb_substr($iaDados['meta_description'] ?? $excerpt, 0, 300);
@@ -554,8 +589,10 @@ class AutoNewsService
                 ':created_at'       => $agora,
                 ':updated_at'       => $agora,
             ]);
+            return true;
         } catch (\PDOException $e) {
             error_log('[AutoNews] Falha ao gravar post: ' . $e->getMessage());
+            return false;
         }
     }
 
@@ -573,7 +610,7 @@ class AutoNewsService
         ]]);
 
         $t0 = microtime(true);
-        $conteudo = @file_get_contents($urlRss, false, $context);
+        $conteudo = preg_match('#^https?://#i', $urlRss) ? @file_get_contents($urlRss, false, $context) : false;
         $tempoMs = (int) round((microtime(true) - $t0) * 1000);
 
         $httpStatus = null;

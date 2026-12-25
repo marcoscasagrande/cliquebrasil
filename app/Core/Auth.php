@@ -10,6 +10,13 @@ class Auth
     {
         if (session_status() === PHP_SESSION_NONE) {
             session_name(SESSION_NAME);
+            session_set_cookie_params([
+                'lifetime' => 0,
+                'path'     => '/',
+                'secure'   => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+                'httponly' => true,
+                'samesite' => 'Lax',
+            ]);
             session_start();
         }
     }
@@ -33,6 +40,7 @@ class Auth
         if (password_verify($password, $user['password_hash'])) {
             AdminUser::resetFailedAttempts($user['id']);
             self::start();
+            session_regenerate_id(true); // evita fixação de sessão
             $_SESSION['admin_id']   = $user['id'];
             $_SESSION['admin_name'] = $user['name'];
             $_SESSION['admin_role'] = $user['role'] ?? 'admin';
@@ -40,7 +48,9 @@ class Auth
             return true;
         }
 
-        AdminUser::registerFailedAttempt($user['id'], (int) $user['failed_attempts']);
+        // Se um bloqueio anterior já venceu, recomeça a contagem de tentativas
+        $anteriores = !empty($user['locked_until']) ? 0 : (int) $user['failed_attempts'];
+        AdminUser::registerFailedAttempt($user['id'], $anteriores);
         return false;
     }
 
@@ -91,5 +101,16 @@ class Auth
             header('Location: ' . BASE_URL . '/admin/login');
             exit;
         }
+
+        // Usuário excluído ou rebaixado perde o acesso na hora, não só no próximo login
+        $user = AdminUser::find((int) $_SESSION['admin_id']);
+        if (!$user) {
+            self::logout();
+            header('Location: ' . BASE_URL . '/admin/login');
+            exit;
+        }
+        $_SESSION['admin_name']   = $user['name'];
+        $_SESSION['admin_role']   = $user['role'] ?? 'admin';
+        $_SESSION['admin_avatar'] = $user['avatar_path'] ?? null;
     }
 }

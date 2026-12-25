@@ -44,3 +44,6 @@ public/crop/diag*.php
 *.gz
 *.rar
 *.7z
+
+error_log
+!database/*.sql

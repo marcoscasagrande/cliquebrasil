@@ -20,7 +20,7 @@ class BlogController extends Controller
 
         $settings = Setting::get();
         $posts = Post::published(20);
-        $siteName = $settings['site_name'] ?? "Big Hau's Bistrô";
+        $siteName = $settings['site_name'] ?? 'Clique Brasil';
         $tagline = $settings['tagline'] ?? '';
 
         echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";

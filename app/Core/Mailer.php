@@ -18,6 +18,10 @@ class Mailer
 {
     public static function send(string $to, string $subject, string $body, string $replyTo = ''): bool
     {
+        // Quebra de linha em endereço permitiria injetar cabeçalhos
+        $to = str_replace(["\r", "\n"], '', $to);
+        $replyTo = str_replace(["\r", "\n"], '', $replyTo);
+
         $settings = Setting::get();
         $fromName = ($settings['site_name'] ?? "Site") . '';
 
@@ -102,7 +106,8 @@ class Mailer
             $headers[] = 'Date: ' . date('r');
 
             // Ponto (.) sozinho numa linha do corpo precisa virar ".." (regra do protocolo SMTP)
-            $escapedBody = preg_replace('/^\./m', '..', $body);
+            $escapedBody = preg_replace('/\r\n|\r|\n/', "\r\n", $body);
+            $escapedBody = preg_replace('/^\./m', '..', $escapedBody);
 
             $message = implode("\r\n", $headers) . "\r\n\r\n" . $escapedBody . "\r\n.";
             self::command($conn, $message, '250');

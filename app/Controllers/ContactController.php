@@ -51,9 +51,10 @@ class ContactController extends Controller
         $settings = Setting::get();
         $to = $settings['contact_email_to'] ?? null;
         if ($to) {
-            $body = "Nova mensagem pelo site Big Haus Bistrô\n\n"
+            $siteName = $settings['site_name'] ?? 'Clique Brasil';
+            $body = "Nova mensagem pelo site {$siteName}\n\n"
                   . "Nome: {$name}\nE-mail: {$email}\nTelefone: {$phone}\n\nMensagem:\n{$message}";
-            Mailer::send($to, 'Nova mensagem de contato - Big Haus Bistrô', $body, $email);
+            Mailer::send($to, 'Nova mensagem de contato - ' . $siteName, $body, $email);
         }
 
         $this->redirect('/contato?enviado=1');
@@ -86,9 +87,10 @@ class ContactController extends Controller
         $settings = Setting::get();
         $to = $settings['contact_email_to'] ?? null;
         if ($to) {
-            $body = "Novo interesse em franquia - Big Hau's Bistrô\n\n"
+            $siteName = $settings['site_name'] ?? 'Clique Brasil';
+            $body = "Novo interesse em franquia - {$siteName}\n\n"
                   . "Nome: {$name}\nE-mail: {$email}\nTelefone: {$phone}\n\nMensagem:\n{$message}";
-            Mailer::send($to, 'Novo interesse em franquia - Big Hau\'s Bistrô', $body, $email);
+            Mailer::send($to, 'Novo interesse em franquia - ' . $siteName, $body, $email);
         }
 
         $this->redirect('/pagina/franquia?enviado=1');

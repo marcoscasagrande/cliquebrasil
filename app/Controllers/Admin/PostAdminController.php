@@ -121,9 +121,13 @@ class PostAdminController extends AdminController
             return;
         }
 
-        $slug = $this->slugify($_POST['slug'] ?? $_POST['title'] ?? '');
-        if (Post::slugExists($slug, (int) $id)) {
-            $slug .= '-' . substr(uniqid(), -4);
+        // Mantém o endereço já publicado: mudar o título não pode quebrar o link
+        $slug = $post['slug'];
+        if (trim($_POST['slug'] ?? '') !== '') {
+            $slug = $this->slugify($_POST['slug']);
+            if (Post::slugExists($slug, (int) $id)) {
+                $slug .= '-' . substr(uniqid(), -4);
+            }
         }
 
         $image = Uploader::handle('featured_image') ?? $post['featured_image'];

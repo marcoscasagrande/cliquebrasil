@@ -7,7 +7,7 @@ $basePath = $activeCategory ? '/blog/categoria/' . $activeCategory['slug'] : ($a
 <section class="page-hero">
   <div class="container">
     <span class="eyebrow">Blog</span>
-    <h1><?= $activeCategory ? htmlspecialchars($activeCategory['name']) : ($activeTag ? '#' . htmlspecialchars($activeTag['name']) : 'Histórias da casa') ?></h1>
+    <h1><?= $activeCategory ? htmlspecialchars($activeCategory['name']) : ($activeTag ? '#' . htmlspecialchars($activeTag['name']) : 'Notícias') ?></h1>
     <p style="margin-top:0.5rem;"><a href="<?= BASE_URL ?>/blog/feed.xml" style="color:var(--mustard); font-size:0.85rem;">📡 Assinar por RSS</a></p>
   </div>
 </section>

@@ -17,6 +17,12 @@ spl_autoload_register(function ($class) {
 
 use App\Core\Router;
 
+// Parâmetros de URL forjados (ex: ?q[]=x ou ?pagina=999999999999999999) davam erro 500
+$_GET = array_filter($_GET, 'is_string');
+if (isset($_GET['pagina'])) {
+    $_GET['pagina'] = (string) min(100000, max(1, (int) $_GET['pagina']));
+}
+
 $router = new Router();
 
 // ---- Site público ----

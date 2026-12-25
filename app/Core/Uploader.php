@@ -86,7 +86,8 @@ class Uploader
             }
 
             $ext = strtolower(pathinfo($files['name'][$i], PATHINFO_EXTENSION));
-            if ($ext !== 'pdf') {
+            // Confere o conteúdo, não só a extensão do nome
+            if ($ext !== 'pdf' || file_get_contents($files['tmp_name'][$i], false, null, 0, 5) !== '%PDF-') {
                 continue;
             }
 
@@ -162,6 +163,12 @@ class Uploader
             return $filename;
         }
 
+        // Fotos grandes precisam de bastante memória pra serem redimensionadas
+        $limite = ini_get('memory_limit');
+        if ($limite !== '-1' && (int) $limite < 256 && stripos($limite, 'G') === false) {
+            @ini_set('memory_limit', '256M');
+        }
+
         $image = null;
         switch ($ext) {
             case 'jpg':
@@ -185,6 +192,14 @@ class Uploader
         // Corrige orientação de fotos tiradas com celular (EXIF), quando disponível
         if ($ext === 'jpg' || $ext === 'jpeg') {
             $image = self::fixOrientation($path, $image);
+            // A rotação pode inverter largura e altura
+            $width = imagesx($image);
+            $height = imagesy($image);
+        }
+
+        // PNG com paleta de cores gera erro fatal na conversão pra WebP
+        if (!imageistruecolor($image)) {
+            imagepalettetotruecolor($image);
         }
 
         // PNG pode ter transparência — preserva o canal alpha

@@ -97,7 +97,7 @@ class AutoNewsAdminController extends AdminController
         $name = trim($_POST['name'] ?? '');
         $rssUrl = trim($_POST['rss_url'] ?? '');
 
-        if ($name === '' || $rssUrl === '' || !filter_var($rssUrl, FILTER_VALIDATE_URL)) {
+        if ($name === '' || $rssUrl === '' || !filter_var($rssUrl, FILTER_VALIDATE_URL) || !preg_match('#^https?://#i', $rssUrl)) {
             $this->flash('error', 'Preencha o nome e um link de RSS válido.');
             $this->redirect('/admin/noticias-automaticas');
             return;
@@ -120,7 +120,7 @@ class AutoNewsAdminController extends AdminController
         $name = trim($_POST['name'] ?? '');
         $rssUrl = trim($_POST['rss_url'] ?? '');
 
-        if ($name === '' || $rssUrl === '' || !filter_var($rssUrl, FILTER_VALIDATE_URL)) {
+        if ($name === '' || $rssUrl === '' || !filter_var($rssUrl, FILTER_VALIDATE_URL) || !preg_match('#^https?://#i', $rssUrl)) {
             $this->flash('error', 'Preencha o nome e um link de RSS válido.');
             $this->redirect('/admin/noticias-automaticas');
             return;

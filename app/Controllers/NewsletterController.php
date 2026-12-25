@@ -10,8 +10,12 @@ class NewsletterController extends Controller
 {
     public function subscribe(): void
     {
-        $email = trim($_POST['email'] ?? '');
+        $email = is_string($_POST['email'] ?? null) ? trim($_POST['email']) : '';
         $redirectTo = $_POST['redirect_to'] ?? '/';
+        // Só caminhos internos: sem isso dava pra mandar o visitante pra outro site
+        if (!is_string($redirectTo) || !preg_match('#^/(?!/)[A-Za-z0-9_\-./%]*$#', $redirectTo)) {
+            $redirectTo = '/';
+        }
 
         if (SpamGuard::isBot($_POST)) {
             $this->redirect($redirectTo . (strpos($redirectTo, '?') !== false ? '&' : '?') . 'inscrito=1');

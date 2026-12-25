@@ -113,9 +113,13 @@ class PageAdminController extends AdminController
             return;
         }
 
-        $slug = $this->slugify($_POST['slug'] ?? $_POST['title'] ?? '');
-        if (Page::slugExists($slug, (int) $id)) {
-            $slug .= '-' . substr(uniqid(), -4);
+        // Mantém o endereço já publicado: mudar o título não pode quebrar o link
+        $slug = $page['slug'];
+        if (trim($_POST['slug'] ?? '') !== '') {
+            $slug = $this->slugify($_POST['slug']);
+            if (Page::slugExists($slug, (int) $id)) {
+                $slug .= '-' . substr(uniqid(), -4);
+            }
         }
 
         $heroImage = Uploader::handle('hero_image') ?? $page['hero_image'];

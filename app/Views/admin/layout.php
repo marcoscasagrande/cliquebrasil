@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Admin · Big Haus Bistrô</title>
+<title>Admin · Clique Brasil</title>
 <link rel="icon" href="<?= BASE_URL ?>/favicon.ico" sizes="any">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -14,7 +14,7 @@
 <body class="admin">
 
 <aside class="admin-sidebar">
-  <div class="brand">Big Haus · Admin</div>
+  <div class="brand">Clique Brasil · Admin</div>
   <nav>
     <?php
     $current = '/' . trim(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/');

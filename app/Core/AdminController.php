@@ -46,6 +46,9 @@ class AdminController
                 http_response_code(419);
                 die('Sua sessão expirou ou o formulário está desatualizado. Volte à página anterior, recarregue e tente novamente.');
             }
+
+            // Limpa no fim da requisição, depois que a alteração já foi gravada
+            register_shutdown_function([\App\Controllers\HomeController::class, 'limparCache']);
         }
     }
 

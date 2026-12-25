@@ -64,7 +64,8 @@ class SettingsAdminController extends AdminController
             'smtp_host'        => trim($_POST['smtp_host'] ?? ''),
             'smtp_port'        => trim($_POST['smtp_port'] ?? ''),
             'smtp_user'        => trim($_POST['smtp_user'] ?? ''),
-            'smtp_pass'        => trim($_POST['smtp_pass'] ?? ($current['smtp_pass'] ?? '')),
+            // Campo vem vazio do formulário: vazio = manter a senha atual
+            'smtp_pass'        => trim($_POST['smtp_pass'] ?? '') !== '' ? trim($_POST['smtp_pass']) : ($current['smtp_pass'] ?? ''),
             'smtp_secure'      => trim($_POST['smtp_secure'] ?? 'tls'),
         ]);
 

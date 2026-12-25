@@ -9,6 +9,9 @@
     # Bloqueia caminhos comuns de varredura maliciosa (WordPress, shells
     # conhecidos, etc.) direto no servidor, antes de chegar no PHP —
     # mais rápido e evita poluir o relatório de Visitas com esse ruído
+    # Nada de executar script dentro da pasta de envios
+    RewriteRule ^uploads/.*\.(php\d?|phtml|phar)$ - [F,L,NC]
+
     RewriteRule ^wp-admin - [F,L]
     RewriteRule ^wp-login\.php - [F,L]
     RewriteRule ^wp-content - [F,L]

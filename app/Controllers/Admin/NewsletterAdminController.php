@@ -19,7 +19,7 @@ class NewsletterAdminController extends AdminController
         $subscribers = NewsletterSubscriber::all();
 
         header('Content-Type: text/csv; charset=UTF-8');
-        header('Content-Disposition: attachment; filename="newsletter-bighaus-' . date('Y-m-d') . '.csv"');
+        header('Content-Disposition: attachment; filename="newsletter-cliquebrasil-' . date('Y-m-d') . '.csv"');
 
         // BOM para o Excel abrir acentuação certinha
         echo "\xEF\xBB\xBF";

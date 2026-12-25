@@ -22,7 +22,7 @@ class HomeController extends Controller
         // eles brigarem pelo mesmo arquivo de cache, sobrescrevendo um o do
         // outro sem parar. Isso já derrubou o servidor uma vez.
         $cacheDir = ROOT_PATH . '/storage/cache';
-        $cacheFile = $cacheDir . '/home_data_cache.json';
+        $cacheFile = self::cacheFile();
         $cacheTime = 900; // 15 minutos
 
         if (is_file($cacheFile) && (time() - filemtime($cacheFile) < $cacheTime)) {
@@ -75,6 +75,19 @@ class HomeController extends Controller
         $this->salvarCache($cacheDir, $cacheFile, $data);
 
         $this->view('home', $data);
+    }
+
+    private static function cacheFile(): string
+    {
+        return ROOT_PATH . '/storage/cache/home_data_cache.json';
+    }
+
+    /** Chamado quando o conteúdo muda, pra home atualizar na hora */
+    public static function limparCache(): void
+    {
+        if (is_file(self::cacheFile())) {
+            @unlink(self::cacheFile());
+        }
     }
 
     /**

@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Login · Admin Big Haus Bistrô</title>
+<title>Login · Admin Clique Brasil</title>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/admin.css">
 </head>
 <body class="admin">
 <div class="login-wrap">
   <div class="login-box">
-    <h1>Big Haus Bistrô</h1>
+    <h1>Clique Brasil</h1>
     <p class="sub">Acesso ao painel administrativo</p>
 
     <?php if (!empty($error)): ?>
