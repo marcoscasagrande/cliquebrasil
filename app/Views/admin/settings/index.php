@@ -263,6 +263,7 @@
       // Um layout novo que você adicionar aparece com um nome genérico
       // (dá pra editar aqui depois, é só um array).
       $layoutInfo = [
+        'portal'     => ['Portal de Notícias', 'Visual moderno: manchetes em carrossel, faixa de últimas, editorias e mais lidas.'],
         'classico'   => ['Clássico', 'Post principal em destaque + grade de posts recentes abaixo.'],
         'revista'    => ['Revista', 'Destaque em duas colunas + lista lateral de mais lidas.'],
         'colunas'    => ['3 Colunas', 'Uma coluna por categoria, lado a lado.'],

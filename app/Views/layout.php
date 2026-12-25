@@ -82,6 +82,8 @@ $fontFamilies = urlencode($fontDisplay) . ':wght@500;600;700&family=' . urlencod
     --on-light: <?= bh_contrast_text($settings['color_light'] ?? '#F2EEE3') ?>;
   }
 </style>
+<link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/modern.css?v=<?= @filemtime(ROOT_PATH . '/public/assets/css/modern.css') ?>">
+<script>try{var t=localStorage.getItem('tema');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 
 <?php if (!empty($settings['ga_id'])): ?>
 <script async src="https://www.googletagmanager.com/gtag/js?id=<?= htmlspecialchars($settings['ga_id']) ?>"></script>
@@ -140,5 +142,6 @@ if (substr($waNumber, 0, 2) !== '55') {
 <?php endif; ?>
 
 <script src="<?= BASE_URL ?>/assets/js/main.js"></script>
+<script src="<?= BASE_URL ?>/assets/js/effects.js?v=<?= @filemtime(ROOT_PATH . '/public/assets/js/effects.js') ?>"></script>
 </body>
 </html>

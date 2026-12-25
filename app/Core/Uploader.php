@@ -293,7 +293,7 @@ class Uploader
      *
      * @return string|null caminho relativo salvo (ex: 'uploads/img_xxx.webp'), ou null se falhar
      */
-    public static function downloadFromUrl(string $url): ?string
+    public static function downloadFromUrl(string $url, int $minWidth = 0): ?string
     {
         if (!preg_match('#^https?://#i', $url)) {
             return null;
@@ -330,6 +330,9 @@ class Uploader
         $info = @getimagesizefromstring($conteudo);
         if (!$info) {
             return null; // não é uma imagem de verdade
+        }
+        if ($info[0] < $minWidth) {
+            return null; // miniatura ou pixel de rastreamento
         }
 
         $extMap = [
