@@ -1,0 +1,22 @@
+{
+    "ordem": 5,
+    "nome": "Serviços e Construção",
+    "descricao": "Para prestadores de serviço: obras, reformas, manutenção e orçamento.",
+    "noticias": false,
+    "blog": "Dicas",
+    "schema": "LocalBusiness",
+    "servicos": "Nossos serviços",
+    "chamada": "Precisa de um orçamento?",
+    "botao": "Pedir orçamento",
+    "cores": {
+        "color_dark": "#1C1917",
+        "color_primary": "#EA580C",
+        "color_secondary": "#FDBA74",
+        "color_light": "#FAFAF9",
+        "color_menu": "#1C1917"
+    },
+    "fontes": {
+        "font_display": "Barlow Condensed",
+        "font_body": "Work Sans"
+    }
+}

@@ -146,6 +146,9 @@ $router->get('/admin/backups', 'Admin\\BackupAdminController@index');
 $router->post('/admin/backups/novo', 'Admin\\BackupAdminController@create');
 $router->get('/admin/backups/baixar/{filename}', 'Admin\\BackupAdminController@download');
 
+$router->get('/admin/modelos', 'Admin\\ThemeAdminController@index');
+$router->post('/admin/modelos/instalar', 'Admin\\ThemeAdminController@install');
+$router->post('/admin/modelos/ativar', 'Admin\\ThemeAdminController@activate');
 $router->get('/admin/noticias-automaticas', 'Admin\\AutoNewsAdminController@index');
 $router->post('/admin/noticias-automaticas/salvar', 'Admin\\AutoNewsAdminController@updateSettings');
 $router->post('/admin/noticias-automaticas/rodar', 'Admin\\AutoNewsAdminController@runNow');

@@ -63,7 +63,7 @@ $currentFooterPath = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
         <h4>Navegação</h4>
         <ul>
           <li><a href="<?= BASE_URL ?>/">Início</a></li>
-          <li><a href="<?= BASE_URL ?>/blog">Notícias</a></li>
+          <li><a href="<?= BASE_URL ?>/blog"><?= htmlspecialchars(\App\Core\SiteTheme::current($settings)['blog']) ?></a></li>
           <li><a href="<?= BASE_URL ?>/empresa">Sobre</a></li>
           <li><a href="<?= BASE_URL ?>/contato">Contato</a></li>
           <li><a href="<?= BASE_URL ?>/blog/feed.xml">Assine nosso RSS</a></li>

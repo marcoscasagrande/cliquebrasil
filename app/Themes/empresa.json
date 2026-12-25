@@ -1,0 +1,22 @@
+{
+    "ordem": 2,
+    "nome": "Empresa",
+    "descricao": "Site institucional: apresentação, serviços, depoimentos e contato.",
+    "noticias": false,
+    "blog": "Novidades",
+    "schema": "Organization",
+    "servicos": "O que fazemos",
+    "chamada": "Vamos conversar sobre o seu projeto?",
+    "botao": "Fale conosco",
+    "cores": {
+        "color_dark": "#0F172A",
+        "color_primary": "#2563EB",
+        "color_secondary": "#93C5FD",
+        "color_light": "#F8FAFC",
+        "color_menu": "#0F172A"
+    },
+    "fontes": {
+        "font_display": "Poppins",
+        "font_body": "Inter"
+    }
+}

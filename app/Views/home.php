@@ -4,6 +4,12 @@ $pageMetaTitle = $page['meta_title'] ?? null;
 $pageMetaDescription = $page['meta_description'] ?? null;
 $pageOgImage = $page['hero_image'] ?? null;
 
+$tema = \App\Core\SiteTheme::current($settings);
+if (!$tema['noticias']) {
+    require ROOT_PATH . '/app/Views/theme-home.php';
+    return;
+}
+
 // Cada layout mora em app/Views/layouts/{slug}/ com dois arquivos:
 // hero.php (o topo/banner) e home.php (o resto do conteúdo).
 // Veja app/Views/layouts/README.md para adicionar um layout novo.

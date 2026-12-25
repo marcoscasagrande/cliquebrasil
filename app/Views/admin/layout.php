@@ -3,7 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Admin · Clique Brasil</title>
+<?php
+$painelSettings = \App\Models\Setting::get();
+$painelNome = htmlspecialchars(($painelSettings['site_name'] ?? '') ?: 'Painel');
+$painelNoticias = \App\Core\SiteTheme::current($painelSettings)['noticias'];
+?>
+<title>Admin · <?= $painelNome ?></title>
 <link rel="icon" href="<?= BASE_URL ?>/favicon.ico" sizes="any">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -15,7 +20,7 @@
 <body class="admin">
 
 <aside class="admin-sidebar">
-  <div class="brand">Clique Brasil · Admin</div>
+  <div class="brand"><?= $painelNome ?> · Admin</div>
   <nav>
     <?php
     $current = '/' . trim(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/');
@@ -63,7 +68,7 @@
     <?php if ($canSee('backups')): ?>
       <a class="<?= bh_admin_active('/admin/backups', $current) ?>" href="<?= BASE_URL ?>/admin/backups">Backups</a>
     <?php endif; ?>
-    <?php if ($canSee('auto_news')): ?>
+    <?php if ($canSee('auto_news') && $painelNoticias): ?>
       <a class="<?= bh_admin_active('/admin/noticias-automaticas', $current) ?>" href="<?= BASE_URL ?>/admin/noticias-automaticas">Notícias Automáticas</a>
     <?php endif; ?>
     <?php if ($canSee('diagnostico')): ?>
@@ -80,6 +85,7 @@
       <a class="<?= bh_admin_active('/admin/logs', $current) ?>" href="<?= BASE_URL ?>/admin/logs">Log de Ações</a>
     <?php endif; ?>
     <?php if ($canSee('configuracoes')): ?>
+      <a class="<?= bh_admin_active('/admin/modelos', $current) ?>" href="<?= BASE_URL ?>/admin/modelos">Modelos de site</a>
       <a class="<?= bh_admin_active('/admin/configuracoes', $current) ?>" href="<?= BASE_URL ?>/admin/configuracoes">Configurações</a>
     <?php endif; ?>
   </nav>
@@ -127,6 +133,7 @@
     banners: 'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6', fornecedores: 'M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19h.01M17 19h.01',
     equipe: 'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2 20c0-3.5 3.5-5 7-5s7 1.5 7 5M17 11a3 3 0 000-6M18 15c2.5.5 4 2 4 5', depoimentos: 'M4 4h16v12H9l-5 4z',
     diagnostico: 'M3 12h4l3-8 4 16 3-8h4', midia: 'M3 7h6l2 3h10v10H3zM3 7V4h6l2 3',
+    modelos: 'M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z',
     licenca: 'M15 7a4 4 0 11-3.5 6L8 16.500H6v2H3v-3l6.200-5.500A4 4 0 0115 7z', logout: 'M9 4H4v16h5M15 8l4 4-4 4M19 12H9'
   };
   document.querySelectorAll('.admin-sidebar a').forEach(function (a) {
@@ -148,7 +155,7 @@
   try { fechados = JSON.parse(localStorage.getItem('menuFechado')) || []; } catch (e) {}
   [['Visão geral', ['admin', 'analytics']],
    ['Conteúdo', ['blog', 'noticias-automaticas', 'midia', 'categorias', 'paginas', 'destaques']],
-   ['Site', ['banners', 'equipe', 'depoimentos', 'fornecedores']],
+   ['Site', ['modelos', 'banners', 'equipe', 'depoimentos', 'fornecedores']],
    ['Contatos', ['mensagens', 'newsletter']],
    ['Sistema', ['usuarios', 'configuracoes', 'diagnostico', 'logs', 'backups', 'licenca']]
   ].forEach(function (g) {

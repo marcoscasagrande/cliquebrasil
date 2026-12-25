@@ -36,6 +36,10 @@ class HomeController extends Controller
 
         $settings = Setting::get();
         $layout = $settings['home_layout'] ?? 'classico';
+        // Modelos fora de notícias só precisam do básico (ver theme-home.php)
+        if (!\App\Core\SiteTheme::current($settings)['noticias']) {
+            $layout = 'classico';
+        }
 
         $page = Page::findBySlug('index');
         $featured = FeaturedItem::all();

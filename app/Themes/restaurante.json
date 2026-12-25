@@ -1,0 +1,22 @@
+{
+    "ordem": 3,
+    "nome": "Restaurante",
+    "descricao": "Para bares, lanchonetes e restaurantes: pratos com preço e reservas.",
+    "noticias": false,
+    "blog": "Novidades",
+    "schema": "Restaurant",
+    "servicos": "Nosso cardápio",
+    "chamada": "Bateu a fome? Faça seu pedido.",
+    "botao": "Pedir ou reservar",
+    "cores": {
+        "color_dark": "#2A0E0A",
+        "color_primary": "#C2410C",
+        "color_secondary": "#FBBF24",
+        "color_light": "#FFF7ED",
+        "color_menu": "#2A0E0A"
+    },
+    "fontes": {
+        "font_display": "Playfair Display",
+        "font_body": "Lora"
+    }
+}

@@ -481,3 +481,13 @@ body.arrastando .dropzone { border-color: var(--a-ember); box-shadow: 0 0 0 4px 
 .grafico div { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; height: 100%; font-size: .68rem; color: var(--a-muted); }
 .grafico i { display: block; width: 100%; min-height: 3px; border-radius: 6px 6px 0 0; background: linear-gradient(180deg, #0EA5E9, #2563EB); }
 .painel-colunas { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+
+/* Modelos de site */
+.temas { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.temas .tema { display: flex; flex-direction: column; gap: 10px; margin: 0; }
+.temas .tema h3, .temas .tema p { margin: 0; }
+.temas .tema label { font-size: .85rem; }
+.temas .tema button { margin-top: auto; align-self: flex-start; }
+.temas .tema-ativo { outline: 3px solid #2563EB; }
+.tema-amostra { height: 70px; border-radius: 10px; display: flex; align-items: flex-end; gap: 8px; padding: 10px; }
+.tema-amostra span { width: 28px; height: 28px; border-radius: 50%; }

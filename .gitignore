@@ -48,5 +48,6 @@ public/crop/diag*.php
 error_log
 !database/*.sql
 storage/versions/
+storage/themes/
 storage/license.key
 *chave-privada*.pem

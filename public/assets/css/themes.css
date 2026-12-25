@@ -1,0 +1,14 @@
+/* Página inicial dos modelos por nicho; usa as cores escolhidas no painel */
+.n-hero { background: var(--charcoal); color: var(--on-dark); padding: clamp(72px, 12vw, 150px) 0; text-align: center; }
+.n-hero[style] { background: linear-gradient(rgba(0,0,0,.6), rgba(0,0,0,.6)), var(--capa) center/cover; color: #fff; }
+.n-hero h1 { font-family: var(--font-display); font-size: clamp(2.1rem, 6vw, 4rem); margin: 0 0 14px; color: inherit; }
+.n-hero p { font-size: 1.15rem; max-width: 620px; margin: 0 auto 28px; }
+.n-sec { padding: 64px 0; background: var(--cream); color: var(--on-light); }
+.n-sec.n-alt { background: #fff; color: #1f2937; }
+.n-sec h2, .n-cta h2 { font-family: var(--font-display); font-size: clamp(1.6rem, 3.5vw, 2.3rem); text-align: center; margin: 0 0 32px; color: inherit; }
+.n-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 22px; }
+.n-card { display: block; margin: 0; background: #fff; color: #1f2937; border-radius: 16px; padding: 22px; box-shadow: 0 8px 28px rgba(0,0,0,.08); text-decoration: none; transition: transform .25s, box-shadow .25s; }
+.n-card:hover { transform: translateY(-6px); box-shadow: 0 16px 36px rgba(0,0,0,.14); }
+.n-card img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 10px; }
+.n-card h3 { margin: 14px 0 6px; color: inherit; }
+.n-cta { background: var(--charcoal); color: var(--on-dark); padding: 64px 0; text-align: center; }

@@ -25,7 +25,7 @@ $currentUrl = BASE_URL . '/' . ltrim(parse_url($_SERVER['REQUEST_URI'], PHP_URL_
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "NewsMediaOrganization",
+  "@type": <?= json_encode(\App\Core\SiteTheme::current($settings)['schema']) ?>,
   "name": <?= json_encode($settings['site_name'] ?? 'Clique Brasil', JSON_UNESCAPED_UNICODE) ?>,
   "description": <?= json_encode($settings['tagline'] ?? '', JSON_UNESCAPED_UNICODE) ?>,
   "url": <?= json_encode(BASE_URL, JSON_UNESCAPED_UNICODE) ?>,
@@ -85,6 +85,8 @@ $fontFamilies = urlencode($fontDisplay) . ':wght@500;600;700&family=' . urlencod
   }
 </style>
 <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/modern.css?v=<?= @filemtime(ROOT_PATH . '/public/assets/css/modern.css') ?>">
+<link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/themes.css?v=<?= @filemtime(ROOT_PATH . '/public/assets/css/themes.css') ?>">
+<style><?= \App\Core\SiteTheme::current($settings)['css'] ?></style>
 <script>try{var t=localStorage.getItem('tema');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 
 <?php if (!empty($settings['ga_id'])): ?>

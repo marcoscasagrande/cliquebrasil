@@ -1,0 +1,22 @@
+{
+    "ordem": 4,
+    "nome": "Saúde e Clínica",
+    "descricao": "Para clínicas, consultórios e estética: especialidades e agendamento.",
+    "noticias": false,
+    "blog": "Dicas de saúde",
+    "schema": "MedicalBusiness",
+    "servicos": "Especialidades",
+    "chamada": "Cuide de você. Agende um horário.",
+    "botao": "Agendar consulta",
+    "cores": {
+        "color_dark": "#064E3B",
+        "color_primary": "#0D9488",
+        "color_secondary": "#99F6E4",
+        "color_light": "#F0FDFA",
+        "color_menu": "#FFFFFF"
+    },
+    "fontes": {
+        "font_display": "Nunito",
+        "font_body": "Nunito"
+    }
+}

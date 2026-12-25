@@ -1,0 +1,22 @@
+{
+    "ordem": 1,
+    "nome": "Portal de Notícias",
+    "descricao": "Manchetes, editorias, mais lidas e robô de notícias.",
+    "noticias": true,
+    "blog": "Notícias",
+    "schema": "NewsMediaOrganization",
+    "servicos": "Destaques",
+    "chamada": "",
+    "botao": "",
+    "cores": {
+        "color_dark": "#0B1F33",
+        "color_primary": "#D7261E",
+        "color_secondary": "#FFB703",
+        "color_light": "#F6F7F9",
+        "color_menu": "#0B1F33"
+    },
+    "fontes": {
+        "font_display": "Oswald",
+        "font_body": "Inter"
+    }
+}

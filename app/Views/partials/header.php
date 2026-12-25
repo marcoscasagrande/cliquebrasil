@@ -1,4 +1,5 @@
 <?php
+$blogNome = htmlspecialchars(\App\Core\SiteTheme::current($settings)['blog']);
 $currentPath = '/' . trim(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/');
 function bh_active($path, $current) {
     return $path === $current ? 'active' : '';
@@ -62,10 +63,10 @@ $headerAd = $headerAds[0] ?? null;
         <?php foreach ($visibleCategories as $cat): ?>
           <li><a href="<?= BASE_URL ?>/blog/categoria/<?= htmlspecialchars($cat['slug']) ?>" class="<?= bh_active('/blog/categoria/' . $cat['slug'], $currentPath) ?>"><?= htmlspecialchars($cat['name']) ?></a></li>
         <?php endforeach; ?>
-        <li><a href="<?= BASE_URL ?>/blog" class="<?= bh_active('/blog', $currentPath) ?>">Notícias</a></li>
+        <li><a href="<?= BASE_URL ?>/blog" class="<?= bh_active('/blog', $currentPath) ?>"><?= $blogNome ?></a></li>
         <?php if (!empty($overflowCategories)): ?>
           <li class="nav-dropdown">
-            <a href="<?= BASE_URL ?>/blog" class="nav-dropdown-toggle">+ Notícias ▾</a>
+            <a href="<?= BASE_URL ?>/blog" class="nav-dropdown-toggle">+ <?= $blogNome ?> ▾</a>
             <ul class="nav-dropdown-menu">
               <?php foreach ($overflowCategories as $cat): ?>
                 <li><a href="<?= BASE_URL ?>/blog/categoria/<?= htmlspecialchars($cat['slug']) ?>"><?= htmlspecialchars($cat['name']) ?></a></li>

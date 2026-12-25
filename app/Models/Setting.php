@@ -49,6 +49,25 @@ class Setting
         }
     }
 
+    /** Ativa um modelo de site e, se pedido, as cores e fontes dele. */
+    public static function applyTheme(string $slug, array $estilo): void
+    {
+        $pdo = Database::pdo();
+        $colunas = self::get();
+        if (!array_key_exists('theme', $colunas)) {
+            $pdo->exec('ALTER TABLE settings ADD COLUMN theme VARCHAR(40) NULL');
+        }
+        $pdo->prepare('UPDATE settings SET theme = ? WHERE id = 1')->execute([$slug]);
+
+        if (!empty($estilo['color_menu'])) {
+            self::saveMenuColor($estilo['color_menu']);
+        }
+        $permitidas = ['color_dark', 'color_primary', 'color_secondary', 'color_light', 'font_display', 'font_body'];
+        foreach (array_intersect_key($estilo, array_flip($permitidas)) as $coluna => $valor) {
+            $pdo->prepare("UPDATE settings SET {$coluna} = ? WHERE id = 1")->execute([$valor]);
+        }
+    }
+
     /** Grava a cor do menu, criando a coluna na primeira vez (bancos antigos não a têm). */
     private static function saveMenuColor(string $color): void
     {
