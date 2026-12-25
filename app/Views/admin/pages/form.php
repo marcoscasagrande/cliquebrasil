@@ -31,7 +31,16 @@
 
     <div class="field">
       <label for="content">Conteúdo</label>
-      <textarea id="content" name="content" data-rich-editor><?= htmlspecialchars($page['content'] ?? '') ?></textarea>
+      <textarea id="content" name="content" data-rich-editor><?= htmlspecialchars(\App\Core\Blocks::decode($page['content'] ?? '') ? '' : ($page['content'] ?? '')) ?></textarea>
+    </div>
+
+    <?php $blocks = \App\Core\Blocks::decode($page['content'] ?? ''); ?>
+    <div class="field" id="blocos">
+      <label>Montar com blocos prontos</label>
+      <div class="hint">Se houver algum bloco, a página mostra os blocos no lugar do texto do editor acima.</div>
+      <div class="blocos-barra"></div>
+      <div class="blocos-lista"></div>
+      <input type="hidden" name="blocks_json" id="blocks_json" value="<?= htmlspecialchars(json_encode($blocks)) ?>">
     </div>
 
     <hr style="border:none; border-top:1px solid var(--a-border); margin:6px 0;">
@@ -116,7 +125,7 @@
     pendingList.innerHTML = '';
     currentFiles.forEach(function (file, i) {
       var row = document.createElement('div');
-      row.style.cssText = 'display:flex; gap:8px; align-items:center; background:#F4F1EA; padding:8px 10px; border-radius:6px;';
+      row.style.cssText = 'display:flex; gap:8px; align-items:center; background:#EFF4FB; padding:8px 10px; border-radius:6px;';
 
       var icon = document.createElement('span');
       icon.textContent = '📄';
@@ -135,7 +144,7 @@
       var removeBtn = document.createElement('button');
       removeBtn.type = 'button';
       removeBtn.textContent = '✕';
-      removeBtn.style.cssText = 'width:26px; height:26px; border-radius:50%; border:none; background:#8C2E10; color:#fff; cursor:pointer;';
+      removeBtn.style.cssText = 'width:26px; height:26px; border-radius:50%; border:none; background:#B91C1C; color:#fff; cursor:pointer;';
       removeBtn.addEventListener('click', function () {
         currentFiles.splice(i, 1);
         syncInput();
@@ -187,3 +196,9 @@
 </script>
 
 <?php endif; ?>
+
+<?php if ($page) {
+    $versions = \App\Core\History::all('page', (int) $page['id']);
+    $restoreUrl = BASE_URL . '/admin/paginas/' . (int) $page['id'] . '/versoes';
+    require ROOT_PATH . '/app/Views/admin/history.php';
+} ?>

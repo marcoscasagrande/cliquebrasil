@@ -17,7 +17,7 @@
       <tbody>
         <?php foreach ($suppliers as $s): ?>
           <tr>
-            <td><?php if (!empty($s['logo'])): ?><img src="<?= htmlspecialchars(bh_image_url($s['logo'])) ?>" style="width:56px; height:56px; object-fit:contain; background:#F4F1EA; border-radius:4px; padding:4px;"><?php endif; ?></td>
+            <td><?php if (!empty($s['logo'])): ?><img src="<?= htmlspecialchars(bh_image_url($s['logo'])) ?>" style="width:56px; height:56px; object-fit:contain; background:#EFF4FB; border-radius:4px; padding:4px;"><?php endif; ?></td>
             <td><?= htmlspecialchars($s['name']) ?></td>
             <td><?= (int) ($attachmentCounts[$s['id']] ?? 0) ?></td>
             <td style="display:flex; gap:8px;">

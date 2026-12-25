@@ -233,7 +233,9 @@ class Uploader
 
             if (imagewebp($image, $webpPath, self::QUALITY)) {
                 imagedestroy($image);
-                @unlink($path); // remove o arquivo original (jpg/png/webp de entrada)
+                if ($webpPath !== $path) { // se a entrada já era webp, é o mesmo arquivo
+                    @unlink($path);
+                }
                 return $webpFilename;
             }
         }

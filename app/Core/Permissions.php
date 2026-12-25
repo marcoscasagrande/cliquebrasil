@@ -32,6 +32,8 @@ class Permissions
         'configuracoes' => 'Configurações',
         'auto_news'     => 'Notícias Automáticas',
         'diagnostico'   => 'Diagnóstico do Site',
+        'midia'         => 'Biblioteca de mídia',
+        'somente_rascunho' => 'Redator: só salva rascunho (marque junto com Postagens/Páginas)',
     ];
 
     /** Seções que, sem permissão customizada, só "admin" (e "master") acessam por padrão */
@@ -62,6 +64,15 @@ class Permissions
                 $stmt->execute([$userId, $section]);
             }
         }
+    }
+
+    /** Redator: escreve, mas quem publica é outra pessoa. O master nunca é limitado. */
+    public static function draftOnly(?array $user): bool
+    {
+        if (!$user || ($user['role'] ?? '') === 'master') {
+            return false;
+        }
+        return in_array('somente_rascunho', self::getUserSections((int) $user['id']), true);
     }
 
     public static function can(?array $user, string $section): bool

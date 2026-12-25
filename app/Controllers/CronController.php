@@ -27,6 +27,12 @@ class CronController
             return;
         }
 
+        if (!\App\Core\License::valid()) {
+            http_response_code(403);
+            echo json_encode(['error' => 'Licença inválida para este domínio.']);
+            return;
+        }
+
         $service = new AutoNewsService($settings);
         $resumo = $service->run();
 

@@ -17,7 +17,7 @@ $pageOgImage = $page['hero_image'] ?? null;
     <?php if (!empty($page['hero_image'])): ?>
       <img src="<?= htmlspecialchars(bh_image_url($page['hero_image'])) ?>" alt="<?= htmlspecialchars($page['image_alt'] ?? $page['title'] ?? '') ?>" style="border-radius:8px; margin-bottom:2.5rem; max-height:420px; object-fit:cover; width:100%;">
     <?php endif; ?>
-    <div class="prose"><?= $page['content'] ?? '' ?></div>
+    <div class="prose"><?= \App\Core\Blocks::render($page['content'] ?? '') ?></div>
 
     <?php require ROOT_PATH . '/app/Views/partials/pdf-attachments.php'; ?>
 

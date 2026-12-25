@@ -70,6 +70,8 @@ $fontFamilies = urlencode($fontDisplay) . ':wght@500;600;700&family=' . urlencod
     --ember: <?= htmlspecialchars($settings['color_primary'] ?? '#B98D42') ?>;
     --mustard: <?= htmlspecialchars($settings['color_secondary'] ?? '#E3C685') ?>;
     --cream: <?= htmlspecialchars($settings['color_light'] ?? '#F2EEE3') ?>;
+    --menu-bg: <?= htmlspecialchars($settings['color_menu'] ?? $settings['color_dark'] ?? '#2B0805') ?>;
+    --on-menu: <?= bh_contrast_text($settings['color_menu'] ?? $settings['color_dark'] ?? '#2B0805') ?>;
     --font-display: '<?= htmlspecialchars($fontDisplay) ?>', 'Arial Narrow', sans-serif;
     --font-body: '<?= htmlspecialchars($fontBody) ?>', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 

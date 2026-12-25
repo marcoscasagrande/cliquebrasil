@@ -16,10 +16,18 @@ class AdminController
      *  ser liberado nem pra "admin" nem por permissão customizada. */
     protected bool $requiresMaster = false;
 
+    /** Só a tela de Licença funciona sem uma licença válida */
+    protected bool $requiresLicense = true;
+
     public function __construct()
     {
         Auth::requireAuth();
         $user = Auth::user();
+
+        if ($this->requiresLicense && !License::valid()) {
+            header('Location: ' . BASE_URL . '/admin/licenca');
+            exit;
+        }
 
         if ($this->requiresMaster && !Auth::isMaster()) {
             http_response_code(403);

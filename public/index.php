@@ -175,4 +175,12 @@ $router->post('/admin/usuarios/{id}/permissoes', 'Admin\\UsersAdminController@up
 $router->post('/admin/usuarios/{id}/permissoes/limpar', 'Admin\\UsersAdminController@clearPermissions');
 $router->post('/admin/usuarios/{id}/excluir', 'Admin\\UsersAdminController@delete');
 
+$router->get('/admin/licenca', 'Admin\\LicenseAdminController@index');
+$router->post('/admin/licenca', 'Admin\\LicenseAdminController@save');
+$router->get('/admin/midia', 'Admin\\MediaAdminController@index');
+$router->post('/admin/midia/enviar', 'Admin\\MediaAdminController@upload');
+$router->post('/admin/midia/excluir', 'Admin\\MediaAdminController@delete');
+$router->post('/admin/blog/{id}/versoes/{version}', 'Admin\\PostAdminController@restore');
+$router->post('/admin/paginas/{id}/versoes/{version}', 'Admin\\PageAdminController@restore');
+
 $router->dispatch($_SERVER['REQUEST_URI'], $_SERVER['REQUEST_METHOD']);

@@ -4,6 +4,8 @@ namespace App\Controllers\Admin;
 
 use App\Core\AdminController;
 use App\Core\Uploader;
+use App\Core\History;
+use App\Core\Permissions;
 use App\Models\Post;
 use App\Models\Category;
 use App\Models\PostImage;
@@ -36,8 +38,40 @@ class PostAdminController extends AdminController
         ]);
     }
 
+    /** Redator não mexe no que já está no ar */
+    private function guardPublished(int $id): void
+    {
+        if (Permissions::draftOnly(Auth::user()) && (Post::find($id)['status'] ?? '') === 'published') {
+            $this->flash('error', 'Essa postagem já está publicada. Peça a um editor para alterá-la.');
+            $this->redirect('/admin/blog');
+        }
+    }
+
+    private function statusFromForm(): string
+    {
+        return Permissions::draftOnly(Auth::user()) ? 'draft' : ($_POST['status'] ?? 'draft');
+    }
+
+    public function restore(string $id, string $version): void
+    {
+        $this->guardPublished((int) $id);
+        $post = Post::find((int) $id);
+        $old = History::all('post', (int) $id)[$version] ?? null;
+        if ($post && $old) {
+            History::save('post', (int) $id, $post, Auth::user()['name']);
+            Post::update((int) $id, array_merge($post, array_intersect_key($old, array_flip(['title', 'excerpt', 'content']))));
+            $this->log('restaurou uma versão do post "' . $post['title'] . '"');
+            $this->flash('success', 'Versão restaurada.');
+        }
+        $this->redirect('/admin/blog/' . (int) $id . '/editar');
+    }
+
     public function toggleStatus(string $id): void
     {
+        if (Permissions::draftOnly(Auth::user())) {
+            $this->flash('error', 'Seu acesso é de redator: a publicação é feita por um editor.');
+            $this->redirect('/admin/blog');
+        }
         $post = Post::find((int) $id);
         Post::toggleStatus((int) $id);
         $this->log('ativou/desativou o post "' . ($post['title'] ?? $id) . '"');
@@ -47,6 +81,7 @@ class PostAdminController extends AdminController
 
     public function toggleFeatured(string $id): void
     {
+        $this->guardPublished((int) $id);
         $post = Post::find((int) $id);
         Post::toggleFeatured((int) $id);
         $this->log('alterou o destaque do post "' . ($post['title'] ?? $id) . '"');
@@ -85,7 +120,7 @@ class PostAdminController extends AdminController
             'category_id'      => !empty($_POST['category_id']) ? (int) $_POST['category_id'] : null,
             'author_id'        => !empty($_POST['author_id']) ? (int) $_POST['author_id'] : (Auth::user()['id'] ?? null),
             'youtube_id'       => $this->extractYoutubeId($_POST['youtube_id'] ?? ''),
-            'status'           => $_POST['status'] ?? 'draft',
+            'status'           => $this->statusFromForm(),
             'published_at'     => $this->parseScheduledDate($_POST['published_at'] ?? ''),
         ]);
 
@@ -115,6 +150,7 @@ class PostAdminController extends AdminController
 
     public function update(string $id): void
     {
+        $this->guardPublished((int) $id);
         $post = Post::find((int) $id);
         if (!$post) {
             $this->redirect('/admin/blog');
@@ -132,6 +168,8 @@ class PostAdminController extends AdminController
 
         $image = Uploader::handle('featured_image') ?? $post['featured_image'];
 
+        History::save('post', (int) $id, $post, Auth::user()['name']);
+
         Post::update((int) $id, [
             'slug'             => $slug,
             'title'            => trim($_POST['title'] ?? ''),
@@ -144,7 +182,7 @@ class PostAdminController extends AdminController
             'category_id'      => !empty($_POST['category_id']) ? (int) $_POST['category_id'] : null,
             'author_id'        => !empty($_POST['author_id']) ? (int) $_POST['author_id'] : null,
             'youtube_id'       => $this->extractYoutubeId($_POST['youtube_id'] ?? ''),
-            'status'           => $_POST['status'] ?? 'draft',
+            'status'           => $this->statusFromForm(),
             'published_at'     => $this->parseScheduledDate($_POST['published_at'] ?? ''),
         ]);
 
@@ -167,6 +205,7 @@ class PostAdminController extends AdminController
 
     public function delete(string $id): void
     {
+        $this->guardPublished((int) $id);
         $post = Post::find((int) $id);
         Post::delete((int) $id);
         $this->log('excluiu o post "' . ($post['title'] ?? $id) . '"');
@@ -176,6 +215,7 @@ class PostAdminController extends AdminController
 
     public function addGalleryImages(string $id): void
     {
+        $this->guardPublished((int) $id);
         $postId = (int) $id;
         $paths = Uploader::handleMultiple('gallery_images');
         $order = PostImage::countForPost($postId);
@@ -196,6 +236,7 @@ class PostAdminController extends AdminController
 
     public function deleteGalleryImage(string $id, string $imageId): void
     {
+        $this->guardPublished((int) $id);
         PostImage::delete((int) $imageId);
         $this->flash('success', 'Foto removida da galeria.');
         $this->redirect('/admin/blog/' . (int) $id . '/editar');
@@ -203,6 +244,7 @@ class PostAdminController extends AdminController
 
     public function addAttachments(string $id): void
     {
+        $this->guardPublished((int) $id);
         $postId = (int) $id;
         $files = Uploader::handleMultiplePdf('pdf_files');
         $order = Attachment::countForEntity('post', $postId);
@@ -225,6 +267,7 @@ class PostAdminController extends AdminController
 
     public function deleteAttachment(string $id, string $attachmentId): void
     {
+        $this->guardPublished((int) $id);
         Attachment::delete((int) $attachmentId);
         $this->flash('success', 'Arquivo removido.');
         $this->redirect('/admin/blog/' . (int) $id . '/editar');

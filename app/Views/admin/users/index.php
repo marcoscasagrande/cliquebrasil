@@ -57,7 +57,7 @@
                 <?php if (!empty($u['avatar_path'])): ?>
                   <img src="<?= htmlspecialchars(bh_image_url($u['avatar_path'])) ?>" alt="" style="width:36px; height:36px; border-radius:50%; object-fit:cover; vertical-align:middle;">
                 <?php else: ?>
-                  <span style="display:inline-flex; width:36px; height:36px; border-radius:50%; background:var(--a-dark); color:#EFE9DD; align-items:center; justify-content:center; font-family:'Oswald',sans-serif; vertical-align:middle;"><?= strtoupper(bh_first_letter($u['name'])) ?></span>
+                  <span style="display:inline-flex; width:36px; height:36px; border-radius:50%; background:var(--a-dark); color:#E8EFFB; align-items:center; justify-content:center; font-family:'Oswald',sans-serif; vertical-align:middle;"><?= strtoupper(bh_first_letter($u['name'])) ?></span>
                 <?php endif; ?>
               </summary>
               <form method="POST" action="<?= BASE_URL ?>/admin/usuarios/<?= $u['id'] ?>/foto" enctype="multipart/form-data" style="margin-top:8px;">

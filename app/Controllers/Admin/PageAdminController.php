@@ -4,12 +4,50 @@ namespace App\Controllers\Admin;
 
 use App\Core\AdminController;
 use App\Core\Uploader;
+use App\Core\History;
+use App\Core\Blocks;
+use App\Core\Permissions;
+use App\Core\Auth;
 use App\Models\Page;
 use App\Models\Attachment;
 
 class PageAdminController extends AdminController
 {
     protected string $section = 'paginas';
+
+    /** Redator não mexe no que já está no ar */
+    private function guardPublished(int $id): void
+    {
+        $page = Page::find($id);
+        if (Permissions::draftOnly(Auth::user()) && $page && ($page['is_system'] || $page['status'] === 'published')) {
+            $this->flash('error', 'Essa página já está no ar. Peça a um editor para alterá-la.');
+            $this->redirect('/admin/paginas');
+        }
+    }
+
+    private function statusFromForm(): string
+    {
+        return Permissions::draftOnly(Auth::user()) ? 'draft' : ($_POST['status'] ?? 'draft');
+    }
+
+    private function contentFromForm(): string
+    {
+        return Blocks::encode((string) ($_POST['blocks_json'] ?? '')) ?? ($_POST['content'] ?? '');
+    }
+
+    public function restore(string $id, string $version): void
+    {
+        $this->guardPublished((int) $id);
+        $page = Page::find((int) $id);
+        $old = History::all('page', (int) $id)[$version] ?? null;
+        if ($page && !$page['is_system'] && $old) {
+            History::save('page', (int) $id, $page, Auth::user()['name']);
+            Page::update((int) $id, array_merge($page, array_intersect_key($old, array_flip(['title', 'subtitle', 'content']))));
+            $this->log('restaurou uma versão da página "' . $page['title'] . '"');
+            $this->flash('success', 'Versão restaurada.');
+        }
+        $this->redirect('/admin/paginas/' . (int) $id . '/editar');
+    }
 
     /** Lista páginas do sistema + páginas customizadas */
     public function index(): void
@@ -36,6 +74,7 @@ class PageAdminController extends AdminController
 
     public function updateSystem(string $id): void
     {
+        $this->guardPublished((int) $id);
         $page = Page::find((int) $id);
         if (!$page || !$page['is_system']) {
             $this->redirect('/admin/paginas');
@@ -79,12 +118,12 @@ class PageAdminController extends AdminController
             'slug'             => $slug,
             'title'            => trim($_POST['title'] ?? ''),
             'subtitle'         => trim($_POST['subtitle'] ?? ''),
-            'content'          => $_POST['content'] ?? '',
+            'content'          => $this->contentFromForm(),
             'hero_image'       => $heroImage,
             'image_alt'        => trim($_POST['image_alt'] ?? '') ?: null,
             'meta_title'       => trim($_POST['meta_title'] ?? '') ?: null,
             'meta_description' => trim($_POST['meta_description'] ?? '') ?: null,
-            'status'           => $_POST['status'] ?? 'draft',
+            'status'           => $this->statusFromForm(),
         ]);
 
         $this->log('criou a página "' . trim($_POST['title'] ?? '') . '"');
@@ -107,6 +146,7 @@ class PageAdminController extends AdminController
 
     public function update(string $id): void
     {
+        $this->guardPublished((int) $id);
         $page = Page::find((int) $id);
         if (!$page || $page['is_system']) {
             $this->redirect('/admin/paginas');
@@ -124,16 +164,18 @@ class PageAdminController extends AdminController
 
         $heroImage = Uploader::handle('hero_image') ?? $page['hero_image'];
 
+        History::save('page', (int) $id, $page, Auth::user()['name']);
+
         Page::update((int) $id, [
             'slug'             => $slug,
             'title'            => trim($_POST['title'] ?? ''),
             'subtitle'         => trim($_POST['subtitle'] ?? ''),
-            'content'          => $_POST['content'] ?? '',
+            'content'          => $this->contentFromForm(),
             'hero_image'       => $heroImage,
             'image_alt'        => trim($_POST['image_alt'] ?? '') ?: null,
             'meta_title'       => trim($_POST['meta_title'] ?? '') ?: null,
             'meta_description' => trim($_POST['meta_description'] ?? '') ?: null,
-            'status'           => $_POST['status'] ?? 'draft',
+            'status'           => $this->statusFromForm(),
         ]);
 
         $this->log('editou a página "' . trim($_POST['title'] ?? '') . '"');
@@ -143,6 +185,7 @@ class PageAdminController extends AdminController
 
     public function delete(string $id): void
     {
+        $this->guardPublished((int) $id);
         $page = Page::find((int) $id);
         Page::delete((int) $id);
         $this->log('excluiu a página "' . ($page['title'] ?? $id) . '"');
@@ -152,6 +195,7 @@ class PageAdminController extends AdminController
 
     public function addAttachments(string $id): void
     {
+        $this->guardPublished((int) $id);
         $pageId = (int) $id;
         $files = Uploader::handleMultiplePdf('pdf_files');
         $order = Attachment::countForEntity('page', $pageId);
@@ -176,6 +220,7 @@ class PageAdminController extends AdminController
 
     public function deleteAttachment(string $id, string $attachmentId): void
     {
+        $this->guardPublished((int) $id);
         Attachment::delete((int) $attachmentId);
         $this->flash('success', 'Arquivo removido.');
 

@@ -112,7 +112,7 @@
     pendingList.innerHTML = '';
     currentFiles.forEach(function (file, i) {
       var row = document.createElement('div');
-      row.style.cssText = 'display:flex; gap:8px; align-items:center; background:#F4F1EA; padding:8px 10px; border-radius:6px;';
+      row.style.cssText = 'display:flex; gap:8px; align-items:center; background:#EFF4FB; padding:8px 10px; border-radius:6px;';
 
       var icon = document.createElement('span');
       icon.textContent = '📄';
@@ -131,7 +131,7 @@
       var removeBtn = document.createElement('button');
       removeBtn.type = 'button';
       removeBtn.textContent = '✕';
-      removeBtn.style.cssText = 'width:26px; height:26px; border-radius:50%; border:none; background:#8C2E10; color:#fff; cursor:pointer;';
+      removeBtn.style.cssText = 'width:26px; height:26px; border-radius:50%; border:none; background:#B91C1C; color:#fff; cursor:pointer;';
       removeBtn.addEventListener('click', function () {
         currentFiles.splice(i, 1);
         syncInput();

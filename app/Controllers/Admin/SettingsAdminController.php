@@ -59,6 +59,7 @@ class SettingsAdminController extends AdminController
             'color_primary'    => $this->sanitizeColor($_POST['color_primary'] ?? '', '#B98D42'),
             'color_secondary'  => $this->sanitizeColor($_POST['color_secondary'] ?? '', '#E3C685'),
             'color_light'      => $this->sanitizeColor($_POST['color_light'] ?? '', '#F2EEE3'),
+            'color_menu'       => $this->sanitizeColor($_POST['color_menu'] ?? '', '#0B1F33'),
             'font_display'     => in_array($_POST['font_display'] ?? '', self::FONT_OPTIONS, true) ? $_POST['font_display'] : 'Oswald',
             'font_body'        => in_array($_POST['font_body'] ?? '', self::FONT_OPTIONS, true) ? $_POST['font_body'] : 'Work Sans',
             'smtp_host'        => trim($_POST['smtp_host'] ?? ''),

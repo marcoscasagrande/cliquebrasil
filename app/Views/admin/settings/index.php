@@ -96,6 +96,11 @@
       Personalize a paleta de cores do site clicando em cada quadrinho. As mudanças aparecem em todo o site
       (botões, títulos, fundo escuro, destaques) assim que você salvar.
     </div>
+    <div class="field">
+      <label for="color_menu">Cor do menu (topo do site)</label>
+      <input type="color" id="color_menu" name="color_menu" value="<?= htmlspecialchars($settings['color_menu'] ?? $settings['color_dark'] ?? '#2B0805') ?>" style="height:44px; padding:4px; cursor:pointer; max-width:220px;">
+      <div class="hint">O texto, a busca e o botão da lua ficam claros ou escuros sozinhos, conforme a cor. Se a sua logo for branca, use uma cor escura.</div>
+    </div>
     <div class="form-row">
       <div class="field">
         <label for="color_dark">Fundo escuro (header, rodapé)</label>

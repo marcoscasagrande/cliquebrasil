@@ -55,7 +55,7 @@ document.addEventListener('DOMContentLoaded', function () {
     wrapper.className = 'dropzone';
     wrapper.innerHTML =
       '<span class="dz-icon">📷</span>' +
-      'Arraste uma imagem aqui ou clique para escolher<br>' +
+      'Arraste uma imagem, cole com Ctrl+V ou clique para escolher<br>' +
       '<small>JPG, PNG ou WEBP — a imagem é otimizada automaticamente</small>' +
       '<div class="dz-filename"></div>';
 
@@ -94,6 +94,62 @@ document.addEventListener('DOMContentLoaded', function () {
       if (input.files && input.files[0]) {
         openCropModal(input.files[0], input, filenameEl);
       }
+    });
+  }
+
+  // ---- Colar (Ctrl+V) e arrastar imagens para as zonas de envio ----
+  var ultimaZona = null;
+  function zonaDeImagem(el) {
+    var zona = el && el.closest ? el.closest('.dropzone') : null;
+    return zona && zona.querySelector('input[accept*="image"]') ? zona : null;
+  }
+  document.addEventListener('mouseover', function (e) {
+    ultimaZona = zonaDeImagem(e.target) || ultimaZona;
+  });
+  document.addEventListener('paste', function (e) {
+    if (document.querySelector('.crop-modal-backdrop') || !e.clipboardData) return;
+    if (e.target.closest && e.target.closest('.ql-editor')) return;
+    var imagens = Array.prototype.filter.call(e.clipboardData.files, function (f) {
+      return f.type.indexOf('image/') === 0;
+    });
+    var campo = document.querySelector('.dropzone input[accept*="image"]');
+    var zona = ultimaZona || (campo && campo.closest('.dropzone'));
+    if (!imagens.length || !zona) return;
+    e.preventDefault();
+    var dt = new DataTransfer();
+    imagens.forEach(function (f) { dt.items.add(f); });
+    zona.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }));
+    zona.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  });
+
+  // Destaca as zonas enquanto um arquivo é arrastado e evita que o navegador o abra se cair fora
+  var temArquivo = function (e) {
+    return e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types, 'Files') >= 0;
+  };
+  window.addEventListener('dragover', function (e) {
+    if (!temArquivo(e)) return;
+    e.preventDefault();
+    document.body.classList.add('arrastando');
+  });
+  window.addEventListener('dragleave', function (e) {
+    if (!e.relatedTarget) document.body.classList.remove('arrastando');
+  });
+  window.addEventListener('drop', function (e) {
+    if (temArquivo(e)) e.preventDefault();
+    document.body.classList.remove('arrastando');
+  });
+
+  // Contadores do painel sobem até o valor
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll('.stat-card .num').forEach(function (el) {
+      var texto = el.textContent.trim();
+      if (!/^\d+$/.test(texto)) return;
+      var fim = Number(texto), inicio = performance.now();
+      requestAnimationFrame(function passo(agora) {
+        var p = Math.min(1, Math.max(0, (agora - inicio) / 700));
+        el.textContent = Math.round(fim * p);
+        if (p < 1) requestAnimationFrame(passo);
+      });
     });
   }
 
@@ -183,6 +239,15 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (filenameEl) {
       filenameEl.textContent = file.name;
+      var zona = filenameEl.parentNode;
+      var mini = zona.querySelector('.dz-preview');
+      if (!mini) {
+        mini = document.createElement('img');
+        mini.className = 'dz-preview';
+        mini.alt = '';
+        zona.appendChild(mini);
+      }
+      mini.src = previewUrl;
     }
 
     var previewSelector = input.getAttribute('data-preview');

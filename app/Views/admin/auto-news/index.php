@@ -207,7 +207,7 @@
               <?php elseif ($resultado['ok']): ?>
                 <span class="badge badge-published" title="<?= (int) $resultado['tempo_ms'] ?> ms">✅ OK (<?= (int) $resultado['itens'] ?> matérias)</span>
               <?php else: ?>
-                <span class="badge badge-draft" style="background:#F8D7D3; color:#8C2E10;" title="<?= htmlspecialchars($resultado['erro'] ?? '') ?>">⚠ <?= htmlspecialchars($resultado['erro'] ?? 'Falhou') ?></span>
+                <span class="badge badge-draft" style="background:#FEE2E2; color:#B91C1C;" title="<?= htmlspecialchars($resultado['erro'] ?? '') ?>">⚠ <?= htmlspecialchars($resultado['erro'] ?? 'Falhou') ?></span>
               <?php endif; ?>
             </td>
             <td style="white-space:nowrap;">

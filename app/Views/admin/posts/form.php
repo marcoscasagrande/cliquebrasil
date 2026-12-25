@@ -146,7 +146,7 @@ document.getElementById('preview-btn').addEventListener('click', function () {
       <label for="gallery_images">Adicionar fotos (pode escolher ou arrastar várias de uma vez)</label>
       <div class="dropzone" id="gallery-dropzone">
         <span class="dz-icon">📷</span>
-        Arraste várias imagens aqui ou clique para escolher
+        Arraste várias imagens, cole com Ctrl+V ou clique para escolher
         <input type="file" id="gallery_images" name="gallery_images[]" accept="image/*" multiple class="dz-hidden-input">
       </div>
       <div id="gallery-thumbs" style="display:flex; flex-wrap:wrap; gap:10px; margin-top:12px;"></div>
@@ -176,7 +176,7 @@ document.getElementById('preview-btn').addEventListener('click', function () {
       removeBtn.type = 'button';
       removeBtn.textContent = '✕';
       removeBtn.title = 'Remover da lista';
-      removeBtn.style.cssText = 'position:absolute; top:-8px; right:-8px; width:22px; height:22px; border-radius:50%; border:none; background:#8C2E10; color:#fff; cursor:pointer; line-height:1;';
+      removeBtn.style.cssText = 'position:absolute; top:-8px; right:-8px; width:22px; height:22px; border-radius:50%; border:none; background:#B91C1C; color:#fff; cursor:pointer; line-height:1;';
       removeBtn.addEventListener('click', function () {
         currentFiles.splice(i, 1);
         syncInput();
@@ -276,7 +276,7 @@ document.getElementById('preview-btn').addEventListener('click', function () {
     pendingList.innerHTML = '';
     currentFiles.forEach(function (file, i) {
       var row = document.createElement('div');
-      row.style.cssText = 'display:flex; gap:8px; align-items:center; background:#F4F1EA; padding:8px 10px; border-radius:6px;';
+      row.style.cssText = 'display:flex; gap:8px; align-items:center; background:#EFF4FB; padding:8px 10px; border-radius:6px;';
 
       var icon = document.createElement('span');
       icon.textContent = '📄';
@@ -295,7 +295,7 @@ document.getElementById('preview-btn').addEventListener('click', function () {
       var removeBtn = document.createElement('button');
       removeBtn.type = 'button';
       removeBtn.textContent = '✕';
-      removeBtn.style.cssText = 'width:26px; height:26px; border-radius:50%; border:none; background:#8C2E10; color:#fff; cursor:pointer;';
+      removeBtn.style.cssText = 'width:26px; height:26px; border-radius:50%; border:none; background:#B91C1C; color:#fff; cursor:pointer;';
       removeBtn.addEventListener('click', function () {
         currentFiles.splice(i, 1);
         syncInput();
@@ -347,3 +347,9 @@ document.getElementById('preview-btn').addEventListener('click', function () {
 </script>
 
 <?php endif; ?>
+
+<?php if ($post) {
+    $versions = \App\Core\History::all('post', (int) $post['id']);
+    $restoreUrl = BASE_URL . '/admin/blog/' . (int) $post['id'] . '/versoes';
+    require ROOT_PATH . '/app/Views/admin/history.php';
+} ?>

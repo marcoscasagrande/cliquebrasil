@@ -21,7 +21,7 @@
   ?>
   <?php if ($temAlerta): ?>
     <div class="panel" style="background:#FFF3F0; border:1px solid #E8B8A8;">
-      <h3 style="font-family:'Oswald',sans-serif; text-transform:uppercase; margin-top:0; color:#8C2E10;">⚠ Alertas</h3>
+      <h3 style="font-family:'Oswald',sans-serif; text-transform:uppercase; margin-top:0; color:#B91C1C;">⚠ Alertas</h3>
       <p style="margin:0;"><?= htmlspecialchars($latest['alertas']) ?></p>
     </div>
   <?php endif; ?>
@@ -92,8 +92,8 @@
       data: {
         labels: labels,
         datasets: [
-          { label: 'TTFB (ms)', data: ttfb, borderColor: '#B98D42', backgroundColor: 'transparent', tension: 0.25 },
-          { label: 'Tempo total (ms)', data: total, borderColor: '#2B0805', backgroundColor: 'transparent', tension: 0.25 }
+          { label: 'TTFB (ms)', data: ttfb, borderColor: '#0EA5E9', backgroundColor: 'transparent', tension: 0.25 },
+          { label: 'Tempo total (ms)', data: total, borderColor: '#1D4ED8', backgroundColor: 'transparent', tension: 0.25 }
         ]
       },
       options: {

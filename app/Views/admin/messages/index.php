@@ -34,7 +34,7 @@
         <p style="margin:10px 0; white-space:pre-line;"><?= htmlspecialchars($m['message']) ?></p>
 
         <?php if (!empty($m['reply_text'])): ?>
-          <div style="background:#F4F1EA; border-radius:6px; padding:12px 14px; margin-bottom:10px;">
+          <div style="background:#EFF4FB; border-radius:6px; padding:12px 14px; margin-bottom:10px;">
             <strong style="font-size:0.8rem; color:var(--a-muted); text-transform:uppercase;">Sua resposta em <?= date('d/m/Y H:i', strtotime($m['replied_at'])) ?>:</strong>
             <p style="margin:6px 0 0; white-space:pre-line;"><?= htmlspecialchars($m['reply_text']) ?></p>
           </div>

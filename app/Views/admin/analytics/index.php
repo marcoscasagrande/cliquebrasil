@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded', function () {
     data: { labels: [], datasets: [{
       label: 'Visualizações',
       data: [],
-      borderColor: '#9C4A1E',
+      borderColor: '#2563EB',
       backgroundColor: 'rgba(156,74,30,0.12)',
       tension: 0.3,
       fill: true,

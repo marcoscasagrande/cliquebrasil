@@ -43,6 +43,20 @@ class Setting
             $data['smtp_host'] ?? null, $data['smtp_port'] ?? null,
             $data['smtp_user'] ?? null, $data['smtp_pass'] ?? null, $data['smtp_secure'] ?? null,
         ]);
+
+        if (!empty($data['color_menu'])) {
+            self::saveMenuColor($data['color_menu']);
+        }
+    }
+
+    /** Grava a cor do menu, criando a coluna na primeira vez (bancos antigos não a têm). */
+    private static function saveMenuColor(string $color): void
+    {
+        $pdo = Database::pdo();
+        if (!array_key_exists('color_menu', self::get())) {
+            $pdo->exec('ALTER TABLE settings ADD COLUMN color_menu VARCHAR(7) NULL');
+        }
+        $pdo->prepare('UPDATE settings SET color_menu = ? WHERE id = 1')->execute([$color]);
     }
 
     /**
