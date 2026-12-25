@@ -1,5 +1,11 @@
 <?php
 
+// Sem configuração ainda: é uma instalação nova
+if (!is_file(dirname(__DIR__) . '/config/config.php')) {
+    require dirname(__DIR__) . '/app/install.php';
+    exit;
+}
+
 require dirname(__DIR__) . '/config/config.php';
 require dirname(__DIR__) . '/app/Core/helpers.php';
 

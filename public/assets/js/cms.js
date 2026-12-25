@@ -34,6 +34,26 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 
+  // ---- Demais campos de arquivo com arrastar e soltar (data-solta) ----
+  document.querySelectorAll('[data-solta]').forEach(function (area) {
+    var input = area.querySelector('input[type=file]');
+    var nome = area.querySelector('.dz-filename');
+    var mostrar = function () { nome.textContent = input.files[0] ? input.files[0].name : ''; };
+    area.addEventListener('click', function (e) { if (e.target !== input) input.click(); });
+    input.addEventListener('change', mostrar);
+    area.addEventListener('dragover', function (e) { e.preventDefault(); area.classList.add('dragover'); });
+    area.addEventListener('dragleave', function () { area.classList.remove('dragover'); });
+    area.addEventListener('drop', function (e) {
+      e.preventDefault();
+      area.classList.remove('dragover');
+      if (!e.dataTransfer.files.length) return;
+      var um = new DataTransfer();
+      um.items.add(e.dataTransfer.files[0]);
+      input.files = um.files;
+      mostrar();
+    });
+  });
+
   // ---- Prévia de como aparece no Google ----
   var metaTitle = document.getElementById('meta_title');
   var metaDesc = document.getElementById('meta_description');
@@ -113,13 +133,36 @@ document.addEventListener('DOMContentLoaded', function () {
         if (key === 'image' || (block.type === 'galeria' && key === 'items')) {
           var file = el('input', { type: 'file', accept: 'image/*', multiple: block.type === 'galeria' });
           var enviarNoCampo = function (files) {
-            send(files).then(function (paths) {
-              block[key] = key === 'items' ? (input.value ? input.value + '\n' : '') + paths.join('\n') : paths[0];
-              save(); draw();
-            }).catch(function () { alert('Não foi possível enviar a imagem.'); });
+            var fotos = Array.prototype.slice.call(files);
+            if (key !== 'items') fotos = fotos.slice(0, 1);
+            var aviso = el('div', { className: 'hint' });
+            field.appendChild(aviso);
+            var falhas = 0;
+            // Uma por vez, para várias fotos grandes não estourarem o limite do servidor
+            fotos.reduce(function (fila, foto, n) {
+              return fila.then(function () {
+                aviso.textContent = 'Enviando ' + (n + 1) + ' de ' + fotos.length + '…';
+                return send([foto]).then(function (paths) {
+                  block[key] = key === 'items' ? linhas(block[key]).concat(paths).join('\n') : paths[0];
+                  save();
+                }).catch(function () { falhas++; });
+              });
+            }, Promise.resolve()).then(function () {
+              draw();
+              if (falhas) alert(falhas + ' imagem(ns) não puderam ser enviadas. Use JPG, PNG, WEBP ou GIF.');
+            });
           };
           file.onchange = function () { enviarNoCampo(file.files); };
-          field.appendChild(file);
+          if (key === 'image') {
+            var zona = el('div', { className: 'dropzone', textContent: 'Arraste uma foto, cole com Ctrl+V ou clique para escolher' });
+            file.className = 'dz-hidden-input';
+            file.onclick = function (e) { e.stopPropagation(); };
+            zona.onclick = function () { file.click(); };
+            zona.appendChild(file);
+            field.appendChild(zona);
+          } else {
+            field.appendChild(file);
+          }
           // Também aceita soltar a foto direto em cima do campo
           field.addEventListener('dragover', function (e) {
             if (!arrasto) { e.preventDefault(); field.classList.add('dragover'); }
@@ -132,10 +175,74 @@ document.addEventListener('DOMContentLoaded', function () {
             enviarNoCampo(e.dataTransfer.files);
           });
         }
+        if (key === 'image') mostrarCapa(field, block, input);
+        if (block.type === 'galeria' && key === 'items') montarGaleria(field, block, input, file);
         card.appendChild(field);
       });
       list.appendChild(card);
     });
+  }
+
+  // ---- Miniaturas das fotos ----
+  function linhas(texto) {
+    return (texto || '').split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
+  }
+
+  function endereco(caminho) {
+    return /^(https?:)?\/\//.test(caminho) ? caminho : base + '/' + caminho.replace(/^\//, '');
+  }
+
+  function mostrarCapa(field, block, input) {
+    var img = el('img', { className: 'bloco-capa', alt: '' });
+    var pintar = function () {
+      img.hidden = !input.value;
+      if (input.value) img.src = endereco(input.value);
+    };
+    input.addEventListener('input', pintar);
+    pintar();
+    field.appendChild(img);
+  }
+
+  var fotoArrastada = null;
+
+  function montarGaleria(field, block, input, file) {
+    input.hidden = true;
+    field.querySelector('label').textContent = 'Fotos';
+    var fotos = linhas(block.items);
+    var grade = el('div', { className: 'galeria-grade' });
+    var gravar = function () { block.items = fotos.join('\n'); save(); draw(); };
+
+    fotos.forEach(function (caminho, n) {
+      var item = el('figure', { draggable: true, title: 'Arraste para mudar a ordem' });
+      item.appendChild(el('img', { src: endereco(caminho), alt: '', draggable: false }));
+      var tirar = el('button', { type: 'button', textContent: '✕', title: 'Tirar da galeria' });
+      tirar.onclick = function () { fotos.splice(n, 1); gravar(); };
+      item.appendChild(tirar);
+      item.addEventListener('dragstart', function (e) {
+        e.stopPropagation();
+        fotoArrastada = { grade: grade, de: n };
+        e.dataTransfer.setData('text/plain', 'foto');
+      });
+      item.addEventListener('dragend', function (e) { e.stopPropagation(); fotoArrastada = null; });
+      item.addEventListener('dragover', function (e) {
+        if (fotoArrastada && fotoArrastada.grade === grade) e.preventDefault();
+      });
+      item.addEventListener('drop', function (e) {
+        if (!fotoArrastada || fotoArrastada.grade !== grade) return;
+        e.preventDefault();
+        e.stopPropagation();
+        fotos.splice(n, 0, fotos.splice(fotoArrastada.de, 1)[0]);
+        fotoArrastada = null;
+        gravar();
+      });
+      grade.appendChild(item);
+    });
+
+    var mais = el('button', { type: 'button', className: 'galeria-mais', textContent: '+ Solte as fotos aqui ou clique' });
+    mais.onclick = function () { file.click(); };
+    grade.appendChild(mais);
+    file.hidden = true;
+    field.appendChild(grade);
   }
 
   // ---- Arrastar e soltar: reordenar blocos ou trazer um novo da barra ----

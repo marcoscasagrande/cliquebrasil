@@ -23,7 +23,11 @@
   <h3>Instalar modelo</h3>
   <div class="field">
     <label for="modelo">Arquivo do modelo (.json)</label>
-    <input type="file" id="modelo" name="modelo" accept=".json" required>
+    <div class="dropzone" data-solta>
+      Arraste o arquivo aqui ou clique para escolher
+      <input type="file" id="modelo" name="modelo" accept=".json" required class="dz-hidden-input">
+      <div class="dz-filename"></div>
+    </div>
   </div>
   <div><button type="submit" class="btn btn-primary">Instalar</button></div>
 </form>

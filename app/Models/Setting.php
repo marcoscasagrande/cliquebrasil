@@ -94,6 +94,14 @@ class Setting
             'auto_news_cron_token', 'auto_news_last_source_index',
             'auto_news_alert_email', 'auto_news_last_alert_at',
         ];
+        // Bancos antigos podem não ter as colunas do alerta por e-mail
+        $atual = self::get();
+        foreach (['auto_news_alert_email' => 'VARCHAR(150)', 'auto_news_last_alert_at' => 'DATETIME'] as $nova => $tipo) {
+            if ($atual && !array_key_exists($nova, $atual)) {
+                Database::pdo()->exec("ALTER TABLE settings ADD COLUMN {$nova} {$tipo} NULL");
+            }
+        }
+
         $sets = [];
         $params = [];
         foreach ($data as $coluna => $valor) {
